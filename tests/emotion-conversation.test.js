@@ -21,7 +21,7 @@ assert.match(html, /event\.error==='audio-capture'/);
 assert.match(html, /window\.confirm\(/);
 assert.match(html, /emConversationAnalyze\(snapshot,\{newTurn:true,clearDraftAfter:true/);
 assert.match(html, /emConversationAnalyze\(finalText,\{newTurn:true,clearDraftAfter:true/);
-assert.match(serviceWorker, /shahr-advisor-pc-v40/);
+assert.match(serviceWorker, /shahr-advisor-pc-v41/);
 assert.match(serviceWorker, /\.\/lib\/emotion-conversation\.js/);
 const conversationStart = html.indexOf('function emConversationInputChanged');
 const conversationEnd = html.indexOf('function emStopPlaybackOnly', conversationStart);
