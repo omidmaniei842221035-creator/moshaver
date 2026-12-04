@@ -372,6 +372,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .em-top>.card{margin-bottom:12px;min-width:0}
 .em-chips{margin-top:9px}
 .em-actions{margin-top:10px}
+.em-chat-card{border-color:#E7D9E1;background:linear-gradient(135deg,#FFFDFE,#FBF7FA)}
+.em-chat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.em-chat-head b{font-size:14px}.em-chat-state{margin:9px 0;padding:8px 10px;border-radius:9px;border:1px solid #E5DDE5;background:#fff;color:var(--ink2);font-size:11px;line-height:1.8}.em-chat-state.live{border-color:#B8DFC8;background:#F0FAF3;color:#17633B}.em-chat-state.bad,#emChatMicStatus.bad{color:var(--bad)!important}
+.em-chat-transcript{min-height:74px;max-height:180px;resize:vertical}.em-chat-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:7px}.em-chat-log{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;margin-top:8px}.em-chat-empty{border:1px dashed #D8D1D8;border-radius:10px;padding:14px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.9}
+.em-chat-turn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 10px}.em-chat-turn small{display:block;font-size:10px;color:var(--ink3);line-height:1.7}.em-chat-turn .user{margin:5px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9}.em-chat-turn .answer{background:#F8F1F5;border-radius:8px;padding:8px;color:#4E2940;font-size:11.5px;line-height:1.9;white-space:pre-wrap}.em-chat-turn .tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.em-chat-tag{border:1px solid #E6D9E1;border-radius:20px;padding:1px 7px;font-size:9.5px;color:#704E62;background:#FCF8FA}.em-chat-analysis-note{border:1px solid #D9C5D2;background:#FCF8FA;color:#704E62;border-radius:9px;padding:6px 9px;margin-bottom:9px;font-size:10px;line-height:1.8}
+@media(max-width:520px){.em-chat-controls{grid-template-columns:1fr}}
 .em-hero:after{background:linear-gradient(90deg,var(--c,var(--brand)),var(--gold))}
 .em-hero .big{font-size:23px}
 .em-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;position:relative;z-index:1}
@@ -745,6 +750,7 @@ body.pc .nav>[data-go=home]{order:1}body.pc .nav>[data-go=catalog]{order:2}body.
   <div class="toast" id="toast"></div>
 </div>
 <script src="emotion-engine.js"></script>
+<script src="lib/emotion-conversation.js"></script>
 <script src="lib/tts/fa-reading-lexicon.js"></script>
 <script src="lib/tts/tts.js"></script>
 <script src="lib/collections-coach.js"></script>
@@ -1604,7 +1610,7 @@ function show(v,push=true,sub){
   const t=TITLES[v]||['',''];$('#abTitle').textContent=t[0];$('#abSub').textContent=sub||t[1];
   const root=v==='home';$('#abBack').style.display=root?'none':'grid';$('#abLogo').style.display=root?'grid':'none';
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='report'&&b.dataset.go==='consult')||(v==='product'&&b.dataset.go==='catalog')||(v==='tool'&&b.dataset.go==='tools')));
-  if(typeof emStop==='function'&&(v!=='tool'||!document.getElementById('emText')))emStop();$('#reportBar').style.display=v==='report'?'grid':'none';
+  if(typeof emStop==='function'&&(v!=='tool'||!document.getElementById('emText'))){emStop();if(typeof emConversationCleanup==='function')emConversationCleanup()}$('#reportBar').style.display=v==='report'?'grid':'none';
   $('#screen').scrollTop=0;
   if(v==='catalog')renderCatalog();if(v==='tools')renderToolList();if(v==='cases')renderCases();if(v==='home')renderHome();if(v==='profile')renderProfile();if(v==='docs')renderDocs();
   if(v==='consult'&&typeof scopeChip==='function')scopeChip();
@@ -1879,6 +1885,7 @@ const TOOLS=[
 let TOOL=null;
 function renderToolList(){$('#toolList').innerHTML=TOOLS.map(t=>`<div class="prow" onclick="openTool('${t.id}')"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${t.t}</b><small>${t.d}</small></div><span class="chev">‹</span></div>`).join('')}
 function openTool(id){
+  if(id!=='emotion'&&typeof emConversationCleanup==='function')emConversationCleanup();
   if(id!=='collections'&&typeof ccCleanup==='function')ccCleanup();
   if(id==='collections'){if(typeof collectionsCoachTool==='function')collectionsCoachTool();else toast('مربی مکالمه بارگذاری نشد؛ صفحه را دوباره بارگذاری کنید');return}
   if(id==='growth'){openGrowth(LAST&&CUR==='report'?LAST.p:null);return}
@@ -10402,6 +10409,7 @@ const EM_SAMPLES=[
 const EM_MAXSEG=150;
 let EM_LAST=null,EM_Q=null,EM_I=0,EM_PLAY=false,EM_UTT=null,EM_T1=null,EM_T2=null,EM_VOICES=[],EM_AUTO=null,EM_AZURE=false,EM_ERR=0,EM_PEND=false;
 let EM_TTS=false,EM_TTSOK=null,EM_TTS_HOOK=null,EM_CTX=null,EM_SRC=[],EM_SCHED=0,EM_SEQ=0,EM_T3=null,EM_T4=null,EM_TM=[],EM_WAKE=null,EM_SAVING=false,EM_PREP=false,EM_TTS_RETRY=0,EM_DEVFAIL=false,EM_T5=null,EM_IDLE=0,EM_TTSERR='';
+let EM_CHAT={active:false,pending:false,listening:false,recognition:null,recognitionToken:0,sessionToken:0,timer:null,text:'',turns:[],editTurnId:null,nextTurnId:1,lastAnalysis:null,replyAudioToken:0,replySource:null,replyUtterance:null,autoReply:true,autoListen:true,remoteConsent:false,installAvailable:false,status:'برای شروع، میکروفون را بزنید؛ در صورت پشتیبانی، گفتار فارسی ابتدا روی دستگاه تشخیص داده می‌شود.',micStatus:'برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.',micBad:false,speakStatus:'',recognitionLocal:false};
 /* میزان تنوع آهنگ (۰ آرام … ۱ پرشور) به تفکیک تگ احساسی */
 const EM_EXPRESS={furious:1,angry:.85,excited:.9,urgent:.8,scared:.8,surprised:.8,anxious:.6,frustrated:.5,sarcastic:.5,contemptuous:.4,disgusted:.4,happy:.55,humorous:.5,pleading:.5,warning:.5,directive:.3,curious:.35,hopeful:.4,romantic:.35,intimate:.35,grateful:.25,casual:.35,semiformal:.25,polite:.22,trusting:.18,formal:.18,neutral:.18,calm:.05,sad:.05,longing:.12,hopeless:.05,ashamed:.05,uncertain:.22};
 const emE=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -10413,14 +10421,38 @@ const emEmph=e=>e==='strong'?'قوی':e==='soft'?'نرم':e==='moderate'?'متو
 function emoTool(){
   const E=emEngine();
   if(!E){toast('موتور تحلیل احساسات (emotion-engine.js) بارگذاری نشده است');return}
-  emStop();TOOL='emotion';
+  emStop();emConversationCleanup();TOOL='emotion';
   const t=TOOLS.find(x=>x.id==='emotion')||{t:'تحلیل احساسات متن',d:'',ic:'smile',col:'#B4236E'};
   const saved=store.get('sca_em_text','');
   $('#toolBody').innerHTML=`
   <div class="card thead"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${emE(t.t)}</b><small>${emE(t.d)}</small></div></div>
+  <section class="card em-chat-card" id="emChat">
+    <div class="em-chat-head"><span class="pic" style="background:#8F426F">${ICON('voice',19)}</span><b>گفتگوی مستقیم فارسی</b><span class="em-live" id="emChatLive">تحلیل زنده</span></div>
+    <p class="fine">در حالت مکالمه، گفتار هر نوبت به متن تبدیل می‌شود، هر ۲۰ لایهٔ تحلیل احساسات خودکار به‌روز می‌شوند و یک پاسخ گفتگوییِ قاعده‌محور ساخته و (در صورت فعال‌بودن) با صدای فارسی انتخاب‌شده پخش می‌شود. پاسخ‌ها همدلانه و عمومی‌اند؛ پاسخ factual یا مشاورهٔ تخصصی نیستند.</p>
+    <div class="em-chat-state" id="emChatStatus" role="status" aria-live="polite">${emE(EM_CHAT.status)}</div>
+    <div class="row em-actions">
+      <button class="btn pri" id="emChatStart" onclick="emConversationStart()">${ICON('voice',16)}شروع مکالمه</button>
+      <button class="btn ghost" id="emChatStop" onclick="emConversationStop()" disabled>${ICON('stop',16)}پایان مکالمه</button>
+      <button class="btn ghost" onclick="emConversationSubmit()">تحلیل و پاسخ این متن</button>
+      <button class="btn ghost" onclick="emConversationSpeakCurrent()">🔊 شنیدن پاسخ فعلی</button>
+      <button class="btn ghost" onclick="emConversationClear()">پاک‌کردن مکالمه</button>
+      <button class="btn ghost sm" id="emChatInstall" onclick="emConversationInstall()" style="display:none">نصب گفتار فارسی محلی</button>
+    </div>
+    <div class="fine" id="emChatMicStatus">${emE(EM_CHAT.micStatus)}</div>
+    <label class="fl" for="emChatText">متن پیام (قابل بازبینی؛ تایپ کنید تا خودکار تحلیل و پاسخ شود)</label>
+    <textarea class="inp em-ta em-chat-transcript" id="emChatText" oninput="emConversationInputChanged()" placeholder="برای مکالمه میکروفون را شروع کنید؛ یا پیام خود را اینجا بنویسید…">${emE(EM_CHAT.text)}</textarea>
+    <div class="em-chat-controls">
+      <label class="chk"><input type="checkbox" id="emChatAutoReply" ${EM_CHAT.autoReply?'checked':''} onchange="emConversationSet('autoReply',this.checked)"><span>پس از هر نوبت گفتاری، پاسخ را خودکار با صدا پخش کن</span></label>
+      <label class="chk"><input type="checkbox" id="emChatAutoListen" ${EM_CHAT.autoListen?'checked':''} onchange="emConversationSet('autoListen',this.checked)"><span>پس از پاسخ، نوبت بعد را خودکار بشنو</span></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="emChatRemoteConsent" ${EM_CHAT.remoteConsent?'checked':''} onchange="emConversationSet('remoteConsent',this.checked)"><span>اگر تشخیص محلی فارسی در دسترس نبود، برای هر نوبت پس از تأیید جداگانه اجازه می‌دهم سرویس گفتار مرورگر صوت را بیرون از دستگاه پردازش کند.</span></label>
+    <div class="fine" id="emChatSpeakStatus">${emE(EM_CHAT.speakStatus)}</div>
+    <div class="em-chat-log" id="emChatLog">${emConversationHistoryMarkup()}</div>
+    <div class="fine">رونوشت و تاریخچه فقط در حافظهٔ موقت این صفحه‌اند و در ذخیره‌ساز برنامه ثبت نمی‌شوند؛ با «پاک‌کردن مکالمه» یا ترک ابزار پاک می‌شوند. سیاست نگهداری سرویس بیرونی خارج از کنترل برنامه است. تشخیص احساس صرفاً تخمینی و قاعده‌محور است. برای افکار آسیب به خود یا خطر فوری، از فرد مورداعتماد یا خدمات اضطراری محل کمک بگیرید.</div>
+  </section>
   <div class="em-top">
   <div class="card">
-    <div class="ch"><span class="bar"></span>متن ورودی <small style="font-weight:400;color:var(--ink3)">— تحلیل و تگ‌گذاری خودکار و هم‌زمان با تایپ</small><span class="em-live" id="emLive">تگ‌گذاری زنده</span></div>
+    <div class="ch"><span class="bar"></span>متن ورودی مستقل <small style="font-weight:400;color:var(--ink3)">— تحلیل و تگ‌گذاری خودکار و هم‌زمان با تایپ</small><span class="em-live" id="emLive">تگ‌گذاری زنده</span></div>
     <textarea class="inp em-ta" id="emText" placeholder="متن نامه، پیام، گفتگو یا پیش‌نویس را وارد کنید تا به‌صورت خودکار تحلیل و تگ‌گذاری شود…" oninput="emAuto()" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();emRun()}">${emE(saved)}</textarea>
     <div class="chips em-chips">${EM_SAMPLES.map((s,i)=>`<span class="chip" onclick="emSample(${i})">${s[0]}</span>`).join('')}</div>
     <div class="row em-actions"><button class="btn ghost" onclick="emRun()">${ICON('spark',16)}بازتحلیل<span class="em-kbd"> (Ctrl+Enter)</span></button><button class="btn ghost" onclick="emClear()">${ICON('trash',16)}پاک کردن</button></div>
@@ -10432,6 +10464,7 @@ function emoTool(){
   show('tool',true,'تگ‌گذاری عاطفی خودکار و خوانش صوتی — ۲۰ لایه، آفلاین');
   $('#abTitle').textContent='تحلیل احساسات متن';
   emVoiceInit();
+  emConversationRender();
   if('speechSynthesis' in window){try{window.speechSynthesis.onvoiceschanged=emVoiceInit}catch(e){}}
   if(window.NeuralTTS&&!EM_TTS_HOOK){try{EM_TTS_HOOK=window.NeuralTTS.on(emVoiceStatus)}catch(e){}}
   setTimeout(()=>{const sv=$('#emVoice');emTtsPreload(sv?sv.value:'auto',false)},1200);
@@ -10717,15 +10750,321 @@ function emMarkSeg(si){
 }
 function emEnd(){const bad=!EM_TTS&&EM_ERR&&EM_Q&&EM_ERR>=EM_Q.length;EM_PLAY=false;EM_Q=null;EM_TTS=false;EM_PREP=false;clearTimeout(EM_T1);clearTimeout(EM_T2);emMarkSeg();emProg(-1);toast(EM_DEVFAIL?'گویندهٔ دستگاه صدا تولید نکرد؛ صداهای «امیر» و «مانا» را از فهرست گوینده انتخاب کنید':bad?'خوانش صوتی روی این دستگاه/مرورگر در دسترس نیست':EM_TTSERR?'خوانش با صدای فارسی دستگاه انجام شد ✓ (صدای عصبی آماده نشد)':'خوانش به پایان رسید ✓');emPending()}
 function emPending(){if(!EM_PEND)return;clearTimeout(EM_AUTO);EM_AUTO=setTimeout(()=>{const el=$('#emText');if(!EM_PEND||!el||EM_PLAY)return;EM_PEND=false;emRun(true)},80)}
-function emStop(){
+function emConversationHistoryMarkup(){
+  if(!EM_CHAT.turns.length)return '<div class="em-chat-empty">گفتگویی ثبت نشده است. پس از هر جمله، پاسخ و چکیدهٔ تحلیل اینجا می‌آید.</div>';
+  const offset=Math.max(0,EM_CHAT.turns.length-12);
+  return EM_CHAT.turns.slice(-12).map((turn,i)=>{
+    const s=turn.summary||{},tags=(s.tags||[]).map(t=>'<span class="em-chat-tag">'+emE(t)+'</span>').join('');
+    const confidence=s.confidence?(' · اطمینان '+num(s.confidence,0)+'٪'):'';
+    return '<article class="em-chat-turn"><small>نوبت '+fa(offset+i+1)+' · '+emE(s.label||'خنثی')+confidence+' · قطبیت '+emE(s.sentiment||'خنثی')+' ('+emPct(s.score||0)+')</small>'+
+      (tags?'<div class="tags">'+tags+'</div>':'')+
+      '<div class="user"><b>شما:</b> '+emE(turn.text)+'</div><div class="answer"><b>پاسخ:</b> '+emE(turn.reply)+'</div></article>';
+  }).join('');
+}
+function emConversationStatus(message){
+  EM_CHAT.status=message||'';
+  const el=$('#emChatStatus');if(el){el.textContent=EM_CHAT.status;el.classList.toggle('live',!!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening))}
+}
+function emConversationMicStatus(message,bad){
+  EM_CHAT.micStatus=message||'';EM_CHAT.micBad=!!bad;
+  const el=$('#emChatMicStatus');if(el){el.textContent=EM_CHAT.micStatus;el.classList.toggle('bad',EM_CHAT.micBad)}
+}
+function emConversationRender(){
+  const start=$('#emChatStart'),stop=$('#emChatStop'),status=$('#emChatStatus'),live=$('#emChatLive'),install=$('#emChatInstall');
+  if(status){status.textContent=EM_CHAT.status;status.classList.toggle('live',!!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening))}
+  if(live)live.classList.toggle('on',!!(EM_CHAT.pending||EM_CHAT.listening));
+  if(start){start.disabled=!!(EM_CHAT.pending||EM_CHAT.listening);start.innerHTML=EM_CHAT.pending?'در حال آماده‌سازی میکروفون…':EM_CHAT.listening?'🎙 در حال شنیدن…':(EM_CHAT.active?'🎙 شنیدن نوبت بعد':'🎙 شروع مکالمه')}
+  if(stop)stop.disabled=!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening);
+  if(install)install.style.display=EM_CHAT.installAvailable?'':'none';
+  const mic=$('#emChatMicStatus');if(mic){mic.textContent=EM_CHAT.micStatus;mic.classList.toggle('bad',!!EM_CHAT.micBad)}
+  const speak=$('#emChatSpeakStatus');if(speak)speak.textContent=EM_CHAT.speakStatus||'';
+  const input=$('#emChatText');if(input){if(input.value!==EM_CHAT.text)input.value=EM_CHAT.text;input.readOnly=!!(EM_CHAT.pending||EM_CHAT.listening)}
+  const autoReply=$('#emChatAutoReply');if(autoReply)autoReply.checked=!!EM_CHAT.autoReply;
+  const autoListen=$('#emChatAutoListen');if(autoListen)autoListen.checked=!!EM_CHAT.autoListen;
+  const consent=$('#emChatRemoteConsent');if(consent)consent.checked=!!EM_CHAT.remoteConsent;
+  const log=$('#emChatLog');if(log)log.innerHTML=emConversationHistoryMarkup();
+}
+function emConversationSet(key,value){
+  if(['autoReply','autoListen','remoteConsent'].indexOf(key)<0)return;
+  EM_CHAT[key]=!!value;
+}
+function emConversationHelper(){return window.EmotionConversation||null}
+function emConversationInputChanged(){
+  const input=$('#emChatText');if(!input)return;
+  EM_CHAT.text=input.value;
+  if(EM_CHAT.listening||EM_CHAT.pending)return;
+  clearTimeout(EM_CHAT.timer);
+  if(EM_CHAT.text.trim().length<2){emConversationStatus('برای تحلیل، جملهٔ کامل‌تری وارد کنید.');return}
+  emConversationStatus('متن تغییر کرد؛ تحلیل و پاسخ در حال به‌روزرسانی است…');
+  const snapshot=EM_CHAT.text;
+  EM_CHAT.timer=setTimeout(()=>{
+    EM_CHAT.timer=null;
+    if(snapshot!==EM_CHAT.text)return;
+    emConversationAnalyze(snapshot,{newTurn:true,clearDraftAfter:true,speak:false,autoContinue:true});
+  },650);
+}
+function emConversationSubmit(){
+  clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  const input=$('#emChatText');if(input)EM_CHAT.text=input.value;
+  return emConversationAnalyze(EM_CHAT.text,{newTurn:true,clearDraftAfter:true,speak:EM_CHAT.autoReply,autoContinue:EM_CHAT.active});
+}
+function emConversationAnalyze(text,options){
+  options=options||{};const raw=String(text==null?'':text).trim();
+  if(raw.length<2){emConversationStatus('برای تحلیل، جملهٔ کامل‌تری وارد کنید.');return null}
+  const E=emEngine();if(!E){emConversationStatus('موتور تحلیل احساسات در دسترس نیست.');return null}
+  const helper=emConversationHelper();let result;
+  if(helper&&typeof helper.processTurn==='function')result=helper.processTurn(E,raw,EM_CHAT,options);
+  else{
+    let analysis;try{analysis=E.analyze(raw)}catch(e){emConversationStatus('تحلیل متن انجام نشد؛ دوباره تلاش کنید.');return null}
+    if(!analysis||!analysis.ok){emConversationStatus('متن کافی برای تحلیل نیست.');return null}
+    const reply=helper?helper.buildReply(analysis,raw):'متوجه شدم. دوست دارید کدام بخش را با هم بیشتر بررسی کنیم؟';
+    const summary=helper?helper.summary(analysis):{label:analysis.primary.label,sentiment:analysis.sentiment.label,score:analysis.sentiment.score,tags:[],confidence:analysis.primary.confidence};
+    const turns=EM_CHAT.turns.slice();let index=-1;
+    if(!options.newTurn&&options.revisionId!=null)index=turns.findIndex(x=>x.id===options.revisionId);
+    let turn={id:index>=0?turns[index].id:EM_CHAT.nextTurnId++,text:raw,reply:reply,summary:summary};
+    if(index>=0)turns[index]=turn;else{turns.push(turn);if(turns.length>24)turns.shift()}
+    result={ok:true,analysis:analysis,reply:reply,turn:turn,turns:turns,nextTurnId:EM_CHAT.nextTurnId};
+  }
+  if(!result||!result.ok){emConversationStatus(result&&result.reason==='short'?'برای تحلیل، جملهٔ کامل‌تری وارد کنید.':result&&result.reason==='engine'?'موتور تحلیل احساسات در دسترس نیست.':'تحلیل متن انجام نشد؛ دوباره تلاش کنید.');return null}
+  const analysis=result.analysis,reply=result.reply,turn=result.turn;
+  EM_CHAT.turns=result.turns;EM_CHAT.nextTurnId=result.nextTurnId;
+  EM_CHAT.editTurnId=options.clearDraftAfter?null:turn.id;EM_CHAT.text=options.clearDraftAfter?'':raw;EM_CHAT.lastAnalysis=analysis;
+  EM_LAST=analysis;emRender(analysis);emLive(false);
+  const output=$('#emOut');if(output)output.innerHTML='<div class="em-chat-analysis-note">نتایج زیر مربوط به آخرین پیام گفتگوی مستقیم است؛ متن ورودی مستقل بالا جداگانه نگه‌داری می‌شود.</div>'+output.innerHTML;
+  emConversationStatus('تمام لایه‌های تحلیل به‌روز شد؛ پاسخ گفتگویی آماده است.');
+  emConversationRender();
+  if(options.speak&&EM_CHAT.autoReply)emConversationSpeakReply(reply,analysis);
+  else if(options.autoContinue&&EM_CHAT.active){
+    if(EM_CHAT.autoListen)emConversationScheduleListen(EM_CHAT.sessionToken);
+    else emConversationStatus('پاسخ متنی آماده است؛ برای نوبت بعد «شنیدن نوبت بعد» را بزنید.');
+  }
+  return turn;
+}
+function emConversationSpeakCurrent(){
+  const turn=EM_CHAT.turns.find(x=>x.id===EM_CHAT.editTurnId)||EM_CHAT.turns[EM_CHAT.turns.length-1];
+  if(!turn){EM_CHAT.speakStatus='هنوز پاسخی برای خواندن نیست.';emConversationRender();return false}
+  return emConversationSpeakReply(turn.reply,EM_CHAT.lastAnalysis||EM_LAST);
+}
+function emConversationSpeechCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+async function emConversationLocalAvailability(SR){
+  if(!SR||typeof SR.available!=='function')return 'unsupported';
+  try{return await SR.available({langs:['fa-IR'],processLocally:true,quality:'dictation'})}catch(e){return 'unavailable'}
+}
+function emConversationLocalFallbackMessage(availability,installAvailable){
+  if(availability==='downloadable'&&installAvailable)return 'بستهٔ گفتار فارسی محلی آمادهٔ نصب است؛ دکمهٔ «نصب گفتار فارسی محلی» را بزنید و سپس میکروفون را دوباره شروع کنید. تا آن زمان صوتی ارسال نمی‌شود.';
+  if(availability==='downloadable')return 'مرورگر بستهٔ فارسی محلی را قابل دریافت گزارش کرد، اما نصب آن را از این صفحه پشتیبانی نمی‌کند؛ از مرورگر سازگارتر استفاده کنید یا متن را دستی وارد کنید. صوتی ارسال نمی‌شود.';
+  if(availability==='unsupported')return 'این مرورگر API تشخیص گفتار محلی را پشتیبانی نمی‌کند؛ در همین مرورگر صوتی ارسال نمی‌شود. از مرورگری با مدل فارسی روی‌دستگاه استفاده کنید یا متن را دستی وارد کنید.';
+  if(availability==='unavailable')return 'مدل فارسی محلی در این دستگاه نصب یا قابل دریافت نیست؛ صوتی ارسال نمی‌شود. اگر مرورگر دکمهٔ نصب محلی نشان نمی‌دهد، متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
+  return 'مرورگر نتوانست پردازش محلی فارسی را فعال کند؛ صوتی ارسال نمی‌شود. متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
+}
+function emConversationRemoteApproved(availability,installAvailable){
+  const box=$('#emChatRemoteConsent');
+  if(!box||!box.checked){emConversationMicStatus(emConversationLocalFallbackMessage(availability,installAvailable),true);return false}
+  EM_CHAT.remoteConsent=true;
+  const ok=typeof window.confirm==='function'&&window.confirm('تشخیص گفتار مرورگر ممکن است صوت را برای تبدیل به متن به سرویس بیرونی بفرستد. این تأیید فقط برای همین نوبت است و سیاست نگهداری سرویس بیرونی را برنامه کنترل نمی‌کند. اگر با ارسال صوت موافق نیستید، «لغو» را بزنید. آیا برای همین نوبت ادامه می‌دهید؟');
+  if(!ok)emConversationMicStatus('ارسال صوت برای این نوبت تأیید نشد؛ صوت ارسال نشد.',true);
+  return ok;
+}
+function emConversationErrorText(event){
+  if(event&&event.error==='not-allowed')return 'دسترسی میکروفون از سوی مرورگر یا تنظیمات دستگاه رد شد. مجوز Microphone را برای همین نشانی روی Allow بگذارید، ورودی درست را انتخاب کنید و صفحه را تازه‌سازی کنید؛ این خطا یعنی مرورگر اجازهٔ ضبط نداده است.';
+  if(event&&event.error==='service-not-allowed')return 'مرورگر اجازهٔ استفاده از سرویس تشخیص گفتار را نداد؛ تنظیمات سایت/مرورگر را بررسی کنید. بدون تأیید جداگانه، صوت به سرویس بیرونی ارسال نمی‌شود.';
+  if(event&&event.error==='audio-capture')return 'میکروفون در دسترس نیست یا دستگاه ورودی انتخاب‌شده کار نمی‌کند؛ اتصال و مجوز سیستم‌عامل را بررسی کنید.';
+  if(event&&event.error==='language-not-supported')return 'بستهٔ تشخیص گفتار فارسی در این مرورگر در دسترس نیست.';
+  if(event&&event.error==='no-speech')return 'گفتاری تشخیص داده نشد؛ دوباره تلاش کنید یا متن را دستی وارد کنید.';
+  return 'خطای گفتار به نوشتار رخ داد؛ متن را بازبینی یا دستی وارد کنید.';
+}
+async function emConversationBeginRecognition(sessionToken){
+  if(EM_CHAT.pending){emConversationMicStatus('در حال بررسی پشتیبانی گفتار؛ لطفاً چند لحظه صبر کنید.');return false}
+  if(EM_CHAT.recognition){emConversationStatus('میکروفون نوبت دیگری فعال است؛ ابتدا آن را متوقف کنید.');return false}
+  const SR=emConversationSpeechCtor();
+  if(!SR){emConversationMicStatus('گفتاربه‌نوشتار در این مرورگر در دسترس نیست؛ متن را دستی بنویسید.',true);return false}
+  let recognition;try{recognition=new SR()}catch(e){emConversationMicStatus('آماده‌سازی میکروفون ممکن نشد؛ متن را دستی بنویسید.',true);return false}
+  recognition.lang='fa-IR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  const request=++EM_CHAT.recognitionToken;EM_CHAT.pending=true;EM_CHAT.installAvailable=false;emConversationRender();
+  const availability=await emConversationLocalAvailability(SR);
+  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
+  let local=false;
+  if(availability==='available'&&'processLocally' in recognition){try{recognition.processLocally=true;local=recognition.processLocally===true}catch(e){local=false}}
+  else if(availability==='downloadable'){
+    EM_CHAT.installAvailable=typeof SR.install==='function';
+    emConversationMicStatus('بستهٔ فارسی محلی برای نصب آماده است؛ برای پردازش روی دستگاه آن را نصب کنید.');
+  }
+  if(!local){
+    if(!emConversationRemoteApproved(availability,typeof SR.install==='function')){EM_CHAT.pending=false;emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
+    try{if('processLocally' in recognition)recognition.processLocally=false}
+    catch(e){EM_CHAT.pending=false;emConversationMicStatus('تنظیم مسیر تشخیص امن نشد؛ صوت ارسال نشد.',true);emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
+  }
+  const input=$('#emChatText');if(!input){EM_CHAT.pending=false;emConversationMicStatus('فیلد گفتار در دسترس نیست؛ ابزار را دوباره باز کنید.',true);emConversationStatus(EM_CHAT.micStatus);return false}
+  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
+  EM_CHAT.pending=false;EM_CHAT.listening=true;EM_CHAT.recognition=recognition;EM_CHAT.recognitionLocal=local;
+  emConversationMicStatus(local?'میکروفون فعال است؛ تشخیص گفتار روی همین دستگاه انجام می‌شود.':'میکروفون فعال است؛ پردازش بیرونی فقط با تأیید همین نوبت مجاز شد.');
+  emConversationStatus('در حال شنیدن نوبت گفتاری…');emConversationRender();
+  let finalParts=[],seen=Object.create(null),heard=false;
+  recognition.onresult=function(event){
+    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return;
+    heard=true;let interim='';
+    for(let i=event.resultIndex||0;i<event.results.length;i++){
+      const item=event.results[i];if(!item||!item[0])continue;
+      if(item.isFinal){if(!seen[i]){finalParts.push(String(item[0].transcript||'').trim());seen[i]=true}}
+      else interim+=String(item[0].transcript||'');
+    }
+    EM_CHAT.text=[finalParts.join(' ').trim(),interim.trim()].filter(Boolean).join(' ');
+    const area=$('#emChatText');if(area)area.value=EM_CHAT.text;
+    emConversationStatus('گفتار در حال تبدیل به متن است؛ پس از مکث، تحلیل کامل و پاسخ ساخته می‌شود.');
+  };
+  recognition.onerror=function(event){
+    if(request!==EM_CHAT.recognitionToken)return;
+    emConversationMicStatus(emConversationErrorText(event),true);emConversationStatus(EM_CHAT.micStatus+' برای تلاش دوباره می‌توانید میکروفون را شروع کنید.');
+  };
+  recognition.onend=function(){
+    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken)return;
+    if(EM_CHAT.recognition===recognition)EM_CHAT.recognition=null;
+    EM_CHAT.listening=false;
+    const finalText=finalParts.join(' ').trim()||(heard?EM_CHAT.text.trim():'');
+    if(!finalText){emConversationStatus('گفتاری ثبت نشد؛ برای تلاش دوباره میکروفون را شروع کنید یا متن را بنویسید.');emConversationRender();return}
+    EM_CHAT.text=finalText;const area=$('#emChatText');if(area)area.value=finalText;
+    emConversationMicStatus(local?'گفتار روی دستگاه به متن تبدیل شد.':'گفتار با سرویس بیرونی مرورگر به متن تبدیل شد؛ برنامه آن را در ذخیره‌ساز ثبت نمی‌کند، اما نگهداری داده در آن سرویس را تضمین نمی‌کند.');
+    emConversationAnalyze(finalText,{newTurn:true,clearDraftAfter:true,speak:EM_CHAT.autoReply,autoContinue:true});
+  };
+  try{recognition.start();return true}
+  catch(e){
+    EM_CHAT.recognition=null;EM_CHAT.listening=false;emConversationMicStatus('شروع میکروفون ممکن نشد؛ اجازهٔ دسترسی یا پشتیبانی مرورگر را بررسی کنید.',true);return false;
+  }
+}
+async function emConversationStart(automatic){
+  if(EM_CHAT.pending||EM_CHAT.listening){emConversationStatus('در حال شنیدن هستم؛ برای توقف «پایان مکالمه» را بزنید.');return false}
+  clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  const wasActive=EM_CHAT.active;
+  if(!wasActive){EM_CHAT.active=true;EM_CHAT.sessionToken++}
+  if(automatic){EM_CHAT.text='';EM_CHAT.editTurnId=null;const input=$('#emChatText');if(input)input.value=''}
+  emConversationStopAudio();emStopPlaybackOnly(false);
+  emConversationStatus('در حال آماده‌سازی میکروفون؛ ابتدا تشخیص محلی فارسی بررسی می‌شود…');
+  const session=EM_CHAT.sessionToken;
+  const started=await emConversationBeginRecognition(session);
+  if(session!==EM_CHAT.sessionToken)return false;
+  if(!started&&!wasActive){EM_CHAT.active=false;EM_CHAT.sessionToken++;if(/آماده‌سازی|آماده سازی|بررسی پشتیبانی/.test(EM_CHAT.status))emConversationStatus('مکالمه شروع نشد؛ میکروفون یا پشتیبانی گفتار را بررسی کنید.')}
+  emConversationRender();return started;
+}
+function emConversationStopRecognition(){
+  EM_CHAT.recognitionToken++;EM_CHAT.pending=false;EM_CHAT.listening=false;
+  const recognition=EM_CHAT.recognition;EM_CHAT.recognition=null;
+  if(recognition){recognition.onresult=recognition.onerror=recognition.onend=null;try{if(typeof recognition.abort==='function')recognition.abort();else recognition.stop()}catch(e){}}
+}
+function emConversationStopAudio(){
+  EM_CHAT.replyAudioToken++;
+  const source=EM_CHAT.replySource;EM_CHAT.replySource=null;
+  if(source){source.onended=null;try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}
+  const utterance=EM_CHAT.replyUtterance;EM_CHAT.replyUtterance=null;
+  if(utterance){utterance.onend=utterance.onerror=null;try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch(e){}}
+}
+function emConversationStop(){
+  EM_CHAT.active=false;EM_CHAT.sessionToken++;clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  emConversationStopRecognition();emConversationStopAudio();
+  EM_CHAT.speakStatus='خوانش/مکالمه متوقف شد.';emConversationStatus('مکالمه متوقف شد؛ متن‌ها تا پاک‌کردن یا ترک ابزار فقط در حافظهٔ موقت می‌مانند.');emConversationRender();
+}
+function emConversationClear(){
+  emConversationStop();
+  const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
+  emConversationStatus('تاریخچهٔ مکالمه از حافظهٔ موقت پاک شد.');emConversationRender();
+}
+function emConversationCleanup(){
+  emConversationStop();
+  const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
+  EM_CHAT.status='مکالمه متوقف شد؛ داده‌های موقت گفتار پاک شدند.';emConversationRender();
+}
+async function emConversationInstall(){
+  const SR=emConversationSpeechCtor();
+  if(!SR||typeof SR.install!=='function'){emConversationMicStatus('این مرورگر نصب بستهٔ گفتار محلی را پشتیبانی نمی‌کند.',true);return false}
+  emConversationMicStatus('درخواست نصب بستهٔ فارسی روی دستگاه…');
+  try{
+    const ok=await SR.install({langs:['fa-IR'],quality:'dictation',processLocally:true});
+    EM_CHAT.installAvailable=!ok;emConversationMicStatus(ok?'بسته نصب شد؛ برای استفادهٔ محلی دوباره میکروفون را شروع کنید.':'نصب کامل نشد؛ می‌توانید متن را دستی وارد کنید یا فقط با رضایت صریح از مسیر بیرونی استفاده کنید.',!ok);
+    emConversationRender();return !!ok;
+  }catch(e){emConversationMicStatus('نصب محلی ممکن نشد؛ مرورگر یا سیاست صفحه اجازه نداد.',true);return false}
+}
+function emConversationScheduleListen(sessionToken){
+  clearTimeout(EM_CHAT.timer);emConversationStatus('پاسخ آماده شد؛ برای نوبت بعد آماده می‌شوم…');
+  EM_CHAT.timer=setTimeout(()=>{
+    EM_CHAT.timer=null;
+    if(EM_CHAT.active&&EM_CHAT.autoListen&&sessionToken===EM_CHAT.sessionToken)emConversationStart(true);
+  },500);
+}
+function emConversationReplyFinished(token,success){
+  if(token!==EM_CHAT.replyAudioToken)return;
+  EM_CHAT.replySource=null;EM_CHAT.replyUtterance=null;
+  if(success){
+    EM_CHAT.speakStatus='پخش پاسخ به پایان رسید.';
+    if(EM_CHAT.active&&EM_CHAT.autoListen)emConversationScheduleListen(EM_CHAT.sessionToken);
+    else emConversationStatus('پاسخ پخش شد؛ برای ادامه، «شنیدن نوبت بعد» را بزنید.');
+  }else{
+    EM_CHAT.speakStatus='پخش پاسخ کامل نشد؛ متن پاسخ برای بازبینی در صفحه است.';
+    emConversationStatus('پاسخ متنی آماده است اما پخش نشد؛ مکالمهٔ خودکار ادامه نمی‌یابد.');
+  }
+  emConversationRender();
+}
+function emConversationSpeakDevice(text,plan,token,explicitMode){
+  if(!('speechSynthesis' in window)||!EM_VOICES.length||typeof SpeechSynthesisUtterance!=='function'){EM_CHAT.speakStatus='گویندهٔ فارسی دستگاه در دسترس نیست.';emConversationRender();return false}
+  let voice=null;
+  if(explicitMode&&/^dev:/.test(explicitMode))voice=EM_VOICES[+explicitMode.slice(4)]||null;
+  else voice=EM_VOICES[0]||null;
+  if(!voice){EM_CHAT.speakStatus='گویندهٔ فارسی انتخاب‌شده روی این دستگاه در دسترس نیست.';emConversationRender();return false}
+  try{
+    const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fa-IR';utterance.voice=voice;
+    utterance.rate=emClamp(plan.rate||0.92,0.5,1.25);utterance.pitch=emClamp(1+(plan.pitch||0)/100*2.2,0.1,2);utterance.volume=emClamp(plan.volume==null?0.92:plan.volume,0.1,1);
+    utterance.onend=()=>emConversationReplyFinished(token,true);utterance.onerror=()=>emConversationReplyFinished(token,false);
+    EM_CHAT.replyUtterance=utterance;EM_CHAT.speakStatus='در حال خواندن پاسخ با صدای فارسی دستگاه…';emConversationRender();window.speechSynthesis.speak(utterance);return true;
+  }catch(e){EM_CHAT.speakStatus='شروع صدای فارسی دستگاه ممکن نشد.';emConversationRender();return false}
+}
+async function emConversationSpeakReply(text,sourceAnalysis){
+  text=String(text||'').trim();if(!text){EM_CHAT.speakStatus='پاسخی برای خواندن نیست.';emConversationRender();return false}
+  emConversationStopAudio();emStopPlaybackOnly(false);const token=EM_CHAT.replyAudioToken;
+  EM_CHAT.speakStatus='در حال آماده‌سازی پاسخ صوتی…';emConversationRender();
+  const E=emEngine();let replyAnalysis=sourceAnalysis,plan={};
+  try{if(E){replyAnalysis=E.analyze(text);const q=E.speechPlan(replyAnalysis);plan=q&&q[0]||{}}}catch(e){}
+  const selector=$('#emVoice'),mode=selector?selector.value:'auto';
+  if(mode.indexOf('dev:')===0){const started=emConversationSpeakDevice(text,plan,token,mode);if(!started)emConversationReplyFinished(token,false);return started}
+  const T=window.NeuralTTS;
+  if(!T||typeof T.synth!=='function'){
+    if(emConversationSpeakDevice(text,plan,token,null))return true;
+    emConversationReplyFinished(token,false);return false;
+  }
+  const emotion=plan.emotion||(replyAnalysis&&replyAnalysis.primary&&replyAnalysis.primary.id)||'formal';
+  const voice=(mode==='auto'||mode==='mix')?emVoiceFor(emotion):mode;
+  try{
+    await T.init();if(token!==EM_CHAT.replyAudioToken)return false;
+    await T.ensureVoice(voice);if(token!==EM_CHAT.replyAudioToken)return false;
+    const ctx=emTtsCtx();if(!ctx||!(await emCtxRunning()))throw new Error('پخش صوتی در این مرورگر در دسترس نیست');
+    const options={voice:voice,rate:emClamp(plan.rate||0.92,0.65,1.1),pitch:emClamp((plan.pitch||0)*0.65,-9,10),volume:emGain(plan.volume==null?0.92:plan.volume),express:EM_EXPRESS[emotion]==null?0.25:EM_EXPRESS[emotion],question:!!plan.question,questionType:plan.questionType||'none',exclaim:!!plan.exclaim,emphasisWords:[]};
+    const result=await T.synth(text,options);if(token!==EM_CHAT.replyAudioToken)return false;
+    if(!result||!result.audio||!result.audio.length)throw new Error('برای پاسخ صوتی تولیدی انجام نشد');
+    const buffer=ctx.createBuffer(1,result.audio.length,result.sampleRate);buffer.getChannelData(0).set(result.audio);
+    const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);EM_CHAT.replySource=source;
+    source.onended=()=>emConversationReplyFinished(token,true);
+    source.start();EM_CHAT.speakStatus='در حال پخش پاسخ با صدای عصبی آفلاین…';emConversationRender();return true;
+  }catch(e){
+    if(token!==EM_CHAT.replyAudioToken)return false;
+    if(EM_VOICES.length&&emConversationSpeakDevice(text,plan,token,null))return true;
+    EM_CHAT.speakStatus='خطای پخش: '+String(e&&e.message||e).slice(0,100);emConversationReplyFinished(token,false);return false;
+  }
+}
+function emStopPlaybackOnly(flushPending){
   EM_PLAY=false;EM_Q=null;EM_TTS=false;EM_PREP=false;EM_SEQ++;
   clearTimeout(EM_T1);clearTimeout(EM_T2);clearTimeout(EM_T3);EM_TM.forEach(clearTimeout);EM_TM=[];
   if(EM_WAKE){const w=EM_WAKE;EM_WAKE=null;w()}
   EM_SRC.forEach(s=>{try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}});EM_SRC=[];
   try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch(e){}
   if($('#emPlayBtn'))emMarkSeg();
-  emProg(-1);emPending();
+  emProg(-1);
+  if(flushPending!==false)emPending();else{EM_PEND=false;clearTimeout(EM_AUTO);EM_AUTO=null}
 }
+function emStop(){emStopPlaybackOnly();emConversationStop()}
+if(document&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&(EM_CHAT.active||EM_CHAT.pending))emConversationStop()});
 
 init();
 

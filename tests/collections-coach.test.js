@@ -80,6 +80,8 @@ const Coach = require('../lib/collections-coach.js');
   const oldDocument = global.document;
   const oldSpeechRecognition = global.SpeechRecognition;
   const oldConfirm = global.confirm;
+  const oldNeuralTTS = global.NeuralTTS;
+  const oldAudioContext = global.AudioContext;
   let available = 'unavailable';
   let starts = 0;
   let confirms = 0;
@@ -87,6 +89,24 @@ const Coach = require('../lib/collections-coach.js');
   const transcript = { value: '' };
   const status = { textContent: '', classList: { toggle() {} } };
   let lastRecognition;
+  const voiceInput = { value: '' };
+  const voiceStatus = { textContent: '' };
+  const voiceSpeakStatus = { textContent: '' };
+  const voicePanel = { innerHTML: '' };
+  const voiceTabs = { innerHTML: '' };
+  let synthesized = [];
+  let playedClips = 0;
+  class FakeAudioContext {
+    constructor() { this.state = 'running'; this.destination = {}; }
+    createBuffer(channels, length, sampleRate) {
+      const samples = new Float32Array(length);
+      return { sampleRate, getChannelData() { return samples; } };
+    }
+    createBufferSource() {
+      const source = { connect() {}, stop() {}, start() { playedClips += 1; if (this.onended) this.onended(); } };
+      return source;
+    }
+  }
   class FakeRecognition {
     constructor() { this.processLocally = false; lastRecognition = this; }
     static async available(options) {
@@ -103,7 +123,12 @@ const Coach = require('../lib/collections-coach.js');
     getElementById(id) {
       if (id === 'ccRemoteConsent') return consent;
       if (id === 'ccCustomer') return transcript;
+      if (id === 'ccVoiceInput') return voiceInput;
       if (id === 'ccMicStatus') return status;
+      if (id === 'ccVoiceStatus') return voiceStatus;
+      if (id === 'ccVoiceSpeakStatus') return voiceSpeakStatus;
+      if (id === 'ccPanel') return voicePanel;
+      if (id === 'ccTabs') return voiceTabs;
       return null;
     }
   };
@@ -137,6 +162,71 @@ const Coach = require('../lib/collections-coach.js');
     assert.equal(lastRecognition.processLocally, true);
     Coach.cleanup();
 
+    // The direct voice-conversation tab should prefer local fa-IR recognition,
+    // transcribe a completed turn, run the existing analyzer, and expose its reply.
+    Coach.setField('manualIntent', 'auto');
+    global.NeuralTTS = {
+      async init() {},
+      async ensureVoice(voice) { return voice; },
+      async synth(text, options) {
+        synthesized.push({ text, voice: options.voice });
+        return { audio: new Float32Array([0.1, 0.2]), sampleRate: 22050 };
+      }
+    };
+    global.AudioContext = FakeAudioContext;
+    Coach.setTab('voice');
+    consent.checked = false;
+    const confirmsBeforeLocalVoice = confirms;
+    await Coach.startVoiceConversation();
+    assert.equal(starts, 3);
+    assert.equal(lastRecognition.processLocally, true);
+    assert.equal(confirms, confirmsBeforeLocalVoice, 'local conversation must not ask for online-service confirmation');
+    const voiceResult = [{ transcript: 'من قسط را واریز کردم' }];
+    voiceResult.isFinal = true;
+    lastRecognition.onresult({ resultIndex: 0, results: [voiceResult] });
+    lastRecognition.onend();
+    assert.equal(voiceInput.value, 'من قسط را واریز کردم');
+    assert.match(voicePanel.innerHTML, /من قسط را واریز کردم/);
+    assert.match(voicePanel.innerHTML, /پرداخت دوباره را پیشنهاد نمی‌کنم/);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(playedClips, 1, 'an analyzed voice turn should synthesize and play the reply');
+    assert.equal(synthesized[0].voice, 'amir', 'the existing default speaker must remain selected');
+    await new Promise(resolve => setTimeout(resolve, 650));
+    assert.equal(starts, 4, 'after reading a reply, the default voice mode should listen for the next turn');
+    assert.equal(lastRecognition.processLocally, true, 'automatic next-turn listening must retain local-first recognition');
+    Coach.stopVoiceConversation();
+
+    // The same response pipeline is available for corrected, manually entered text.
+    voiceInput.value = 'مهلت بیشتری می‌خواهم';
+    const typedTurn = Coach.submitVoiceTranscript();
+    assert.equal(typedTurn.intent, 'arrangement');
+    assert.match(voicePanel.innerHTML, /گزینه‌های مجاز را بررسی کنیم/);
+    Coach.clearVoiceConversation();
+    assert.doesNotMatch(voicePanel.innerHTML, /من قسط را واریز کردم|مهلت بیشتری می‌خواهم/);
+
+    available = 'unavailable';
+    consent.checked = false;
+    const startsBeforeVoiceGate = starts;
+    const confirmsBeforeVoiceGate = confirms;
+    await Coach.startVoiceConversation();
+    assert.equal(starts, startsBeforeVoiceGate, 'voice mode must not use remote recognition without checkbox consent');
+    assert.equal(confirms, confirmsBeforeVoiceGate, 'unchecked voice consent must not trigger a confirmation');
+    assert.match(voiceStatus.textContent, /برای حفظ محرمانگی/);
+
+    consent.checked = true;
+    global.confirm = () => { confirms += 1; return false; };
+    await Coach.startVoiceConversation();
+    assert.equal(starts, startsBeforeVoiceGate, 'voice mode must stop when per-turn remote confirmation is declined');
+    assert.equal(confirms, confirmsBeforeVoiceGate + 1);
+
+    global.confirm = () => { confirms += 1; return true; };
+    await Coach.startVoiceConversation();
+    assert.equal(starts, startsBeforeVoiceGate + 1, 'remote voice recognition requires checkbox consent and a fresh confirmation');
+    assert.equal(lastRecognition.processLocally, false);
+    Coach.stopVoiceConversation();
+    consent.checked = false;
+    Coach.setTab('coach');
+
     let resolveAvailability;
     FakeRecognition.available = () => new Promise(resolve => { resolveAvailability = resolve; });
     const startsBeforeCancel = starts;
@@ -151,9 +241,11 @@ const Coach = require('../lib/collections-coach.js');
     if (oldDocument === undefined) delete global.document; else global.document = oldDocument;
     if (oldSpeechRecognition === undefined) delete global.SpeechRecognition; else global.SpeechRecognition = oldSpeechRecognition;
     if (oldConfirm === undefined) delete global.confirm; else global.confirm = oldConfirm;
+    if (oldNeuralTTS === undefined) delete global.NeuralTTS; else global.NeuralTTS = oldNeuralTTS;
+    if (oldAudioContext === undefined) delete global.AudioContext; else global.AudioContext = oldAudioContext;
   }
 
-  console.log('collections-coach: classifications, safeguards, verified facts, course, glossary, scenarios, practice checks, and speech privacy gate passed');
+  console.log('collections-coach: classifications, safeguards, verified facts, course, glossary, scenarios, practice checks, dictation privacy gate, and direct voice conversation flow passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

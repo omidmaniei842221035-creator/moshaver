@@ -1,0 +1,15 @@
+# Local/public TTS training outputs. Keep datasets, checkpoints and exported weights out of Git.
+/training/data/
+/training/cache/
+/training/runs/
+/training/artifacts/
+/training/downloads/
+/training/**/*.parquet
+/training/**/*.wav
+/training/**/*.pt
+/training/**/*.ckpt
+/training/**/*.onnx
+/training/**/*.onnx.json
+/training/**/*.zip
+__pycache__/
+*.py[cod]

@@ -1,0 +1,6 @@
+# Public dataset preparation and model-packaging helpers (not Piper's training stack).
+datasets>=3.2,<5
+huggingface_hub>=0.26
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12

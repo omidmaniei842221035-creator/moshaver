@@ -1,6 +1,6 @@
-const C='shahr-advisor-pc-v39',T='shahr-advisor-tts-v3';
+const C='shahr-advisor-pc-v40',T='shahr-advisor-tts-v3';
 const WASM='/lib/tts/ort-wasm-simd.wasm',WASM_LEN=10551547;   /* اندازهٔ دقیق هستهٔ WebAssembly */
-const SHELL=['./','./index.html','./emotion-engine.js','./lib/tts/fa-reading-lexicon.js','./lib/tts/tts.js','./lib/collections-coach.js','./lib/tts/uccharan.js','./lib/tts/ort.min.js','./lib/tts/tts-worker.js','./lib/tts/fa-ucd.js','./voices/manifest.js','./manifest.webmanifest','./icon.svg','./lib/pdf.min.js','./lib/pdf.worker.min.js','./lib/ocr-core.js','./lib/ocr-fas.js'];
+const SHELL=['./','./index.html','./emotion-engine.js','./lib/emotion-conversation.js','./lib/tts/fa-reading-lexicon.js','./lib/tts/tts.js','./lib/collections-coach.js','./lib/tts/uccharan.js','./lib/tts/ort.min.js','./lib/tts/tts-worker.js','./lib/tts/fa-ucd.js','./voices/manifest.js','./manifest.webmanifest','./icon.svg','./lib/pdf.min.js','./lib/pdf.worker.min.js','./lib/ocr-core.js','./lib/ocr-fas.js'];
 self.addEventListener('install',e=>{
   /* اگر یکی از فایل‌های پوسته در لحظهٔ نصب دریافت نشود، نصب نباید متوقف شود؛ وگرنه مرورگر روی نسخهٔ قبلی می‌ماند */
   e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
