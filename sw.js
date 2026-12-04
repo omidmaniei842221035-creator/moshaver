@@ -1,12 +1,12 @@
-const C='shahr-advisor-pc-v41',T='shahr-advisor-tts-v3';
+const C='shahr-advisor-pc-v43',T='shahr-advisor-tts-v3',A='shahr-advisor-asr-v2';
 const WASM='/lib/tts/ort-wasm-simd.wasm',WASM_LEN=10551547;   /* اندازهٔ دقیق هستهٔ WebAssembly */
-const SHELL=['./','./index.html','./emotion-engine.js','./lib/emotion-conversation.js','./css/enhancements.css','./js/enhancements.js','./js/super-pdf-advisor.js','./lib/tts/fa-reading-lexicon.js','./lib/tts/tts.js','./lib/collections-coach.js','./lib/tts/uccharan.js','./lib/tts/ort.min.js','./lib/tts/tts-worker.js','./lib/tts/fa-ucd.js','./voices/manifest.js','./manifest.webmanifest','./icon.svg','./lib/pdf.min.js','./lib/pdf.worker.min.js','./lib/ocr-core.js','./lib/ocr-fas.js'];
+const SHELL=['./','./index.html','./emotion-engine.js','./lib/emotion-conversation.js','./lib/asr/persian-local-asr.js','./lib/asr/whisper/index.js','./lib/asr/whisper/worker.js','./lib/asr/whisper/wasm/whisper-node.js','./lib/asr/whisper/wasm/whisper-node.wasm','./css/enhancements.css','./js/enhancements.js','./js/super-pdf-advisor.js','./lib/tts/fa-reading-lexicon.js','./lib/tts/tts.js','./lib/collections-coach.js','./lib/tts/uccharan.js','./lib/tts/ort.min.js','./lib/tts/tts-worker.js','./lib/tts/fa-ucd.js','./voices/manifest.js','./manifest.webmanifest','./icon.svg','./lib/pdf.min.js','./lib/pdf.worker.min.js','./lib/ocr-core.js','./lib/ocr-fas.js'];
 self.addEventListener('install',e=>{
   /* اگر یکی از فایل‌های پوسته در لحظهٔ نصب دریافت نشود، نصب نباید متوقف شود؛ وگرنه مرورگر روی نسخهٔ قبلی می‌ماند */
   e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==T).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>self.clients.matchAll({includeUncontrolled:true})).then(cs=>cs.forEach(c=>{try{c.postMessage({type:'sw-updated'})}catch(err){}})));
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==T&&x!==A).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>self.clients.matchAll({includeUncontrolled:true})).then(cs=>cs.forEach(c=>{try{c.postMessage({type:'sw-updated'})}catch(err){}})));
 });
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

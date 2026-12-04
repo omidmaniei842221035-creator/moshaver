@@ -752,6 +752,7 @@ body.pc .nav>[data-go=home]{order:1}body.pc .nav>[data-go=catalog]{order:2}body.
   <div class="toast" id="toast"></div>
 </div>
 <script src="emotion-engine.js"></script>
+<script src="lib/asr/persian-local-asr.js"></script>
 <script src="lib/emotion-conversation.js"></script>
 <script src="lib/tts/fa-reading-lexicon.js"></script>
 <script src="lib/tts/tts.js"></script>
@@ -10411,7 +10412,7 @@ const EM_SAMPLES=[
 const EM_MAXSEG=150;
 let EM_LAST=null,EM_Q=null,EM_I=0,EM_PLAY=false,EM_UTT=null,EM_T1=null,EM_T2=null,EM_VOICES=[],EM_AUTO=null,EM_AZURE=false,EM_ERR=0,EM_PEND=false;
 let EM_TTS=false,EM_TTSOK=null,EM_TTS_HOOK=null,EM_CTX=null,EM_SRC=[],EM_SCHED=0,EM_SEQ=0,EM_T3=null,EM_T4=null,EM_TM=[],EM_WAKE=null,EM_SAVING=false,EM_PREP=false,EM_TTS_RETRY=0,EM_DEVFAIL=false,EM_T5=null,EM_IDLE=0,EM_TTSERR='';
-let EM_CHAT={active:false,pending:false,listening:false,recognition:null,recognitionToken:0,sessionToken:0,timer:null,text:'',turns:[],editTurnId:null,nextTurnId:1,lastAnalysis:null,replyAudioToken:0,replySource:null,replyUtterance:null,autoReply:true,autoListen:true,remoteConsent:false,installAvailable:false,status:'برای شروع، میکروفون را بزنید؛ در صورت پشتیبانی، گفتار فارسی ابتدا روی دستگاه تشخیص داده می‌شود.',micStatus:'برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.',micBad:false,speakStatus:'',recognitionLocal:false};
+let EM_CHAT={active:false,pending:false,listening:false,recognition:null,recognitionStart:null,recognitionToken:0,sessionToken:0,timer:null,text:'',turns:[],editTurnId:null,nextTurnId:1,lastAnalysis:null,replyAudioToken:0,replySource:null,replyUtterance:null,autoReply:true,autoListen:true,modelReady:false,modelBusy:false,modelProgress:'',status:'برای گفتگوی صوتی، ابتدا مدل محلی فارسی را یک‌بار دریافت کنید.',micStatus:'مدل گفتار فارسی پس از دریافت یک‌باره، روی همین دستگاه اجرا می‌شود.',micBad:false,speakStatus:''};
 /* میزان تنوع آهنگ (۰ آرام … ۱ پرشور) به تفکیک تگ احساسی */
 const EM_EXPRESS={furious:1,angry:.85,excited:.9,urgent:.8,scared:.8,surprised:.8,anxious:.6,frustrated:.5,sarcastic:.5,contemptuous:.4,disgusted:.4,happy:.55,humorous:.5,pleading:.5,warning:.5,directive:.3,curious:.35,hopeful:.4,romantic:.35,intimate:.35,grateful:.25,casual:.35,semiformal:.25,polite:.22,trusting:.18,formal:.18,neutral:.18,calm:.05,sad:.05,longing:.12,hopeless:.05,ashamed:.05,uncertain:.22};
 const emE=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -10430,7 +10431,7 @@ function emoTool(){
   <div class="card thead"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${emE(t.t)}</b><small>${emE(t.d)}</small></div></div>
   <section class="card em-chat-card" id="emChat">
     <div class="em-chat-head"><span class="pic" style="background:#8F426F">${ICON('voice',19)}</span><b>گفتگوی مستقیم فارسی</b><span class="em-live" id="emChatLive">تحلیل زنده</span></div>
-    <p class="fine">در حالت مکالمه، گفتار هر نوبت به متن تبدیل می‌شود، هر ۲۰ لایهٔ تحلیل احساسات خودکار به‌روز می‌شوند و یک پاسخ گفتگوییِ قاعده‌محور ساخته و (در صورت فعال‌بودن) با صدای فارسی انتخاب‌شده پخش می‌شود. پاسخ‌ها همدلانه و عمومی‌اند؛ پاسخ factual یا مشاورهٔ تخصصی نیستند.</p>
+    <p class="fine">گفتار با مدل چندزبانهٔ Whisper همین برنامه به متن تبدیل می‌شود؛ مدل فارسی‌پذیر است و روی دستگاه اجرا می‌شود. با اقدام جداگانهٔ شما، فایل مدل پین‌شده از Hugging Face یک‌بار دریافت (۵۹٫۷ MB، حدود ۵۷ MiB)، از نظر اندازه و SHA-256 بررسی و در حافظهٔ نهان مرورگر ذخیره می‌شود. پس از آن تشخیص می‌تواند آفلاین باشد. صدای میکروفون هرگز به شبکه، Web Speech API یا سرویس گفتار بیرونی فرستاده نمی‌شود. میکروفون به HTTPS یا localhost نیاز دارد؛ در file:// ورود متن دستی فعال می‌ماند. حافظهٔ RAM لازم از حجم فایل بیشتر است و به دستگاه/مرورگر بستگی دارد؛ روی دستگاه کم‌حافظه ممکن است مدل بارگذاری نشود. متن و پاسخ پیش از ادامه قابل بازبینی‌اند؛ پاسخ قاعده‌محور و عمومی است، نه مشاورهٔ تخصصی.</p>
     <div class="em-chat-state" id="emChatStatus" role="status" aria-live="polite">${emE(EM_CHAT.status)}</div>
     <div class="row em-actions">
       <button class="btn pri" id="emChatStart" onclick="emConversationStart()">${ICON('voice',16)}شروع مکالمه</button>
@@ -10438,7 +10439,7 @@ function emoTool(){
       <button class="btn ghost" onclick="emConversationSubmit()">تحلیل و پاسخ این متن</button>
       <button class="btn ghost" onclick="emConversationSpeakCurrent()">🔊 شنیدن پاسخ فعلی</button>
       <button class="btn ghost" onclick="emConversationClear()">پاک‌کردن مکالمه</button>
-      <button class="btn ghost sm" id="emChatInstall" onclick="emConversationInstall()" style="display:none">نصب گفتار فارسی محلی</button>
+      <button class="btn ghost sm" id="emChatInstall" onclick="emConversationInstall()">دریافت مدل فارسی محلی (~۵۷ MiB)</button>
     </div>
     <div class="fine" id="emChatMicStatus">${emE(EM_CHAT.micStatus)}</div>
     <label class="fl" for="emChatText">متن پیام (قابل بازبینی؛ تایپ کنید تا خودکار تحلیل و پاسخ شود)</label>
@@ -10447,10 +10448,9 @@ function emoTool(){
       <label class="chk"><input type="checkbox" id="emChatAutoReply" ${EM_CHAT.autoReply?'checked':''} onchange="emConversationSet('autoReply',this.checked)"><span>پس از هر نوبت گفتاری، پاسخ را خودکار با صدا پخش کن</span></label>
       <label class="chk"><input type="checkbox" id="emChatAutoListen" ${EM_CHAT.autoListen?'checked':''} onchange="emConversationSet('autoListen',this.checked)"><span>پس از پاسخ، نوبت بعد را خودکار بشنو</span></label>
     </div>
-    <label class="chk"><input type="checkbox" id="emChatRemoteConsent" ${EM_CHAT.remoteConsent?'checked':''} onchange="emConversationSet('remoteConsent',this.checked)"><span>اگر تشخیص محلی فارسی در دسترس نبود، برای هر نوبت پس از تأیید جداگانه اجازه می‌دهم سرویس گفتار مرورگر صوت را بیرون از دستگاه پردازش کند.</span></label>
     <div class="fine" id="emChatSpeakStatus">${emE(EM_CHAT.speakStatus)}</div>
     <div class="em-chat-log" id="emChatLog">${emConversationHistoryMarkup()}</div>
-    <div class="fine">رونوشت و تاریخچه فقط در حافظهٔ موقت این صفحه‌اند و در ذخیره‌ساز برنامه ثبت نمی‌شوند؛ با «پاک‌کردن مکالمه» یا ترک ابزار پاک می‌شوند. سیاست نگهداری سرویس بیرونی خارج از کنترل برنامه است. تشخیص احساس صرفاً تخمینی و قاعده‌محور است. برای افکار آسیب به خود یا خطر فوری، از فرد مورداعتماد یا خدمات اضطراری محل کمک بگیرید.</div>
+    <div class="fine">رونوشت و تاریخچه فقط در حافظهٔ موقت همین صفحه‌اند و در ذخیره‌ساز برنامه ثبت نمی‌شوند؛ با «پاک‌کردن مکالمه» یا ترک ابزار پاک می‌شوند. صوت برای تشخیص روی دستگاه می‌ماند و به سرویس بیرونی ارسال نمی‌شود. تشخیص احساس قاعده‌محور و تخمینی است. برای افکار آسیب به خود یا خطر فوری، از فرد مورداعتماد یا خدمات اضطراری محل کمک بگیرید.</div>
   </section>
   <div class="em-top">
   <div class="card">
@@ -10467,6 +10467,7 @@ function emoTool(){
   $('#abTitle').textContent='تحلیل احساسات متن';
   emVoiceInit();
   emConversationRender();
+  emConversationRefreshModel();
   if('speechSynthesis' in window){try{window.speechSynthesis.onvoiceschanged=emVoiceInit}catch(e){}}
   if(window.NeuralTTS&&!EM_TTS_HOOK){try{EM_TTS_HOOK=window.NeuralTTS.on(emVoiceStatus)}catch(e){}}
   setTimeout(()=>{const sv=$('#emVoice');emTtsPreload(sv?sv.value:'auto',false)},1200);
@@ -10775,19 +10776,18 @@ function emConversationRender(){
   const start=$('#emChatStart'),stop=$('#emChatStop'),status=$('#emChatStatus'),live=$('#emChatLive'),install=$('#emChatInstall');
   if(status){status.textContent=EM_CHAT.status;status.classList.toggle('live',!!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening))}
   if(live)live.classList.toggle('on',!!(EM_CHAT.pending||EM_CHAT.listening));
-  if(start){start.disabled=!!(EM_CHAT.pending||EM_CHAT.listening);start.innerHTML=EM_CHAT.pending?'در حال آماده‌سازی میکروفون…':EM_CHAT.listening?'🎙 در حال شنیدن…':(EM_CHAT.active?'🎙 شنیدن نوبت بعد':'🎙 شروع مکالمه')}
+  if(start){start.disabled=!!(EM_CHAT.pending||EM_CHAT.listening||EM_CHAT.modelBusy||!EM_CHAT.modelReady);start.innerHTML=EM_CHAT.pending?'در حال آماده‌سازی/تبدیل محلی…':EM_CHAT.listening?'🎙 در حال شنیدن…':(EM_CHAT.active?'🎙 شنیدن نوبت بعد':'🎙 شروع مکالمه')}
   if(stop)stop.disabled=!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening);
-  if(install)install.style.display=EM_CHAT.installAvailable?'':'none';
+  if(install){install.style.display=EM_CHAT.modelReady?'none':'';install.disabled=!!EM_CHAT.modelBusy;install.textContent=EM_CHAT.modelBusy?(EM_CHAT.modelProgress||'در حال آماده‌سازی مدل…'):'دریافت مدل فارسی محلی (~۵۷ MiB)'}
   const mic=$('#emChatMicStatus');if(mic){mic.textContent=EM_CHAT.micStatus;mic.classList.toggle('bad',!!EM_CHAT.micBad)}
   const speak=$('#emChatSpeakStatus');if(speak)speak.textContent=EM_CHAT.speakStatus||'';
   const input=$('#emChatText');if(input){if(input.value!==EM_CHAT.text)input.value=EM_CHAT.text;input.readOnly=!!(EM_CHAT.pending||EM_CHAT.listening)}
   const autoReply=$('#emChatAutoReply');if(autoReply)autoReply.checked=!!EM_CHAT.autoReply;
   const autoListen=$('#emChatAutoListen');if(autoListen)autoListen.checked=!!EM_CHAT.autoListen;
-  const consent=$('#emChatRemoteConsent');if(consent)consent.checked=!!EM_CHAT.remoteConsent;
   const log=$('#emChatLog');if(log)log.innerHTML=emConversationHistoryMarkup();
 }
 function emConversationSet(key,value){
-  if(['autoReply','autoListen','remoteConsent'].indexOf(key)<0)return;
+  if(['autoReply','autoListen'].indexOf(key)<0)return;
   EM_CHAT[key]=!!value;
 }
 function emConversationHelper(){return window.EmotionConversation||null}
@@ -10847,110 +10847,141 @@ function emConversationSpeakCurrent(){
   if(!turn){EM_CHAT.speakStatus='هنوز پاسخی برای خواندن نیست.';emConversationRender();return false}
   return emConversationSpeakReply(turn.reply,EM_CHAT.lastAnalysis||EM_LAST);
 }
-function emConversationSpeechCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
-async function emConversationLocalAvailability(SR){
-  if(!SR||typeof SR.available!=='function')return 'unsupported';
-  try{return await SR.available({langs:['fa-IR'],processLocally:true,quality:'dictation'})}catch(e){return 'unavailable'}
+function emConversationAsr(){return window.PersianLocalASR||null}
+function emConversationAsrError(error){
+  const api=emConversationAsr();
+  if(api&&typeof api.describeError==='function')return api.describeError(error&&error.code);
+  return String(error&&error.message||'تشخیص محلی فارسی ناموفق بود؛ متن را دستی وارد کنید.');
 }
-function emConversationLocalFallbackMessage(availability,installAvailable){
-  if(availability==='downloadable'&&installAvailable)return 'بستهٔ گفتار فارسی محلی آمادهٔ نصب است؛ دکمهٔ «نصب گفتار فارسی محلی» را بزنید و سپس میکروفون را دوباره شروع کنید. تا آن زمان صوتی ارسال نمی‌شود.';
-  if(availability==='downloadable')return 'مرورگر بستهٔ فارسی محلی را قابل دریافت گزارش کرد، اما نصب آن را از این صفحه پشتیبانی نمی‌کند؛ از مرورگر سازگارتر استفاده کنید یا متن را دستی وارد کنید. صوتی ارسال نمی‌شود.';
-  if(availability==='unsupported')return 'این مرورگر API تشخیص گفتار محلی را پشتیبانی نمی‌کند؛ در همین مرورگر صوتی ارسال نمی‌شود. از مرورگری با مدل فارسی روی‌دستگاه استفاده کنید یا متن را دستی وارد کنید.';
-  if(availability==='unavailable')return 'مدل فارسی محلی در این دستگاه نصب یا قابل دریافت نیست؛ صوتی ارسال نمی‌شود. اگر مرورگر دکمهٔ نصب محلی نشان نمی‌دهد، متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
-  return 'مرورگر نتوانست پردازش محلی فارسی را فعال کند؛ صوتی ارسال نمی‌شود. متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
-}
-function emConversationRemoteApproved(availability,installAvailable){
-  const box=$('#emChatRemoteConsent');
-  if(!box||!box.checked){emConversationMicStatus(emConversationLocalFallbackMessage(availability,installAvailable),true);return false}
-  EM_CHAT.remoteConsent=true;
-  const ok=typeof window.confirm==='function'&&window.confirm('تشخیص گفتار مرورگر ممکن است صوت را برای تبدیل به متن به سرویس بیرونی بفرستد. این تأیید فقط برای همین نوبت است و سیاست نگهداری سرویس بیرونی را برنامه کنترل نمی‌کند. اگر با ارسال صوت موافق نیستید، «لغو» را بزنید. آیا برای همین نوبت ادامه می‌دهید؟');
-  if(!ok)emConversationMicStatus('ارسال صوت برای این نوبت تأیید نشد؛ صوت ارسال نشد.',true);
-  return ok;
-}
-function emConversationErrorText(event){
-  if(event&&event.error==='not-allowed')return 'دسترسی میکروفون از سوی مرورگر یا تنظیمات دستگاه رد شد. مجوز Microphone را برای همین نشانی روی Allow بگذارید، ورودی درست را انتخاب کنید و صفحه را تازه‌سازی کنید؛ این خطا یعنی مرورگر اجازهٔ ضبط نداده است.';
-  if(event&&event.error==='service-not-allowed')return 'مرورگر اجازهٔ استفاده از سرویس تشخیص گفتار را نداد؛ تنظیمات سایت/مرورگر را بررسی کنید. بدون تأیید جداگانه، صوت به سرویس بیرونی ارسال نمی‌شود.';
-  if(event&&event.error==='audio-capture')return 'میکروفون در دسترس نیست یا دستگاه ورودی انتخاب‌شده کار نمی‌کند؛ اتصال و مجوز سیستم‌عامل را بررسی کنید.';
-  if(event&&event.error==='language-not-supported')return 'بستهٔ تشخیص گفتار فارسی در این مرورگر در دسترس نیست.';
-  if(event&&event.error==='no-speech')return 'گفتاری تشخیص داده نشد؛ دوباره تلاش کنید یا متن را دستی وارد کنید.';
-  return 'خطای گفتار به نوشتار رخ داد؛ متن را بازبینی یا دستی وارد کنید.';
-}
-async function emConversationBeginRecognition(sessionToken){
-  if(EM_CHAT.pending){emConversationMicStatus('در حال بررسی پشتیبانی گفتار؛ لطفاً چند لحظه صبر کنید.');return false}
-  if(EM_CHAT.recognition){emConversationStatus('میکروفون نوبت دیگری فعال است؛ ابتدا آن را متوقف کنید.');return false}
-  const SR=emConversationSpeechCtor();
-  if(!SR){emConversationMicStatus('گفتاربه‌نوشتار در این مرورگر در دسترس نیست؛ متن را دستی بنویسید.',true);return false}
-  let recognition;try{recognition=new SR()}catch(e){emConversationMicStatus('آماده‌سازی میکروفون ممکن نشد؛ متن را دستی بنویسید.',true);return false}
-  recognition.lang='fa-IR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-  const request=++EM_CHAT.recognitionToken;EM_CHAT.pending=true;EM_CHAT.installAvailable=false;emConversationRender();
-  const availability=await emConversationLocalAvailability(SR);
-  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
-  let local=false;
-  if(availability==='available'&&'processLocally' in recognition){try{recognition.processLocally=true;local=recognition.processLocally===true}catch(e){local=false}}
-  else if(availability==='downloadable'){
-    EM_CHAT.installAvailable=typeof SR.install==='function';
-    emConversationMicStatus('بستهٔ فارسی محلی برای نصب آماده است؛ برای پردازش روی دستگاه آن را نصب کنید.');
+function emConversationRefreshModel(){
+  const api=emConversationAsr();
+  if(!api||typeof api.getModelStatus!=='function'){
+    EM_CHAT.modelReady=false;emConversationMicStatus('موتور تشخیص محلی بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.',true);emConversationRender();return Promise.resolve(false);
   }
-  if(!local){
-    if(!emConversationRemoteApproved(availability,typeof SR.install==='function')){EM_CHAT.pending=false;emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
-    try{if('processLocally' in recognition)recognition.processLocally=false}
-    catch(e){EM_CHAT.pending=false;emConversationMicStatus('تنظیم مسیر تشخیص امن نشد؛ صوت ارسال نشد.',true);emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
+  return api.getModelStatus().then(status=>{
+    EM_CHAT.modelReady=!!(status&&status.supported&&status.installed);
+    if(!status||!status.supported)emConversationMicStatus(api.describeError(status&&status.reason),true);
+    else if(EM_CHAT.modelReady)emConversationMicStatus('مدل Whisper فارسی آماده است؛ صوت با مدل محلی همین برنامه پردازش می‌شود و ارسال نمی‌شود.');
+    else emConversationMicStatus('برای نخستین استفاده، مدل Whisper فارسی (حدود ۵۷ MiB) را یک‌بار دریافت کنید؛ سپس می‌توانید آفلاین کار کنید.');
+    if(!EM_CHAT.turns.length)emConversationStatus(EM_CHAT.modelReady?'مدل فارسی آماده است؛ می‌توانید مکالمهٔ صوتی را شروع کنید.':'ابتدا مدل محلی فارسی را دریافت کنید؛ سپس گفتار کاملاً روی دستگاه پردازش می‌شود.');
+    emConversationRender();return EM_CHAT.modelReady;
+  }).catch(error=>{
+    EM_CHAT.modelReady=false;emConversationMicStatus(emConversationAsrError(error),true);emConversationRender();return false;
+  });
+}
+async function emConversationInstall(){
+  const api=emConversationAsr();
+  if(EM_CHAT.modelBusy)return false;
+  if(!api||typeof api.downloadModel!=='function'){emConversationMicStatus('موتور تشخیص محلی بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.',true);return false}
+  EM_CHAT.modelBusy=true;EM_CHAT.modelProgress='در حال آماده‌سازی مدل محلی…';emConversationRender();
+  emConversationMicStatus('در حال بررسی مدل محلی فارسی…');
+  try{
+    await api.downloadModel({onProgress:progress=>{
+      if(!progress)return;
+      if(progress.phase==='downloading'){
+        const amount=progress.loaded?(progress.loaded/1048576).toFixed(1)+' MiB':'';
+        EM_CHAT.modelProgress=progress.progress==null?'دریافت مدل محلی… '+amount:'دریافت مدل محلی… '+Math.round(progress.progress)+'٪';
+        emConversationMicStatus(EM_CHAT.modelProgress+(amount?' ('+amount+' دریافت شد)':''));
+      }else if(progress.phase==='loading'){
+        EM_CHAT.modelProgress='بارگذاری مدل در حافظهٔ محلی…';emConversationMicStatus(EM_CHAT.modelProgress);
+      }else if(progress.phase==='ready'){
+        EM_CHAT.modelProgress='مدل فارسی آماده است ✓';emConversationMicStatus('مدل Whisper فارسی آماده است؛ گفتار روی همین دستگاه پردازش می‌شود و ارسال نمی‌شود.');
+      }
+      emConversationRender();
+    }});
+    EM_CHAT.modelReady=true;EM_CHAT.modelProgress='';
+    emConversationMicStatus('مدل Whisper فارسی نصب و آماده شد؛ برای دفعات بعد آفلاین در حافظهٔ مرورگر می‌ماند.');
+    emConversationStatus('مدل محلی آماده است؛ مکالمهٔ صوتی را شروع کنید.');
+    return true;
+  }catch(error){
+    EM_CHAT.modelReady=false;emConversationMicStatus(emConversationAsrError(error),true);emConversationStatus(EM_CHAT.micStatus);return false;
+  }finally{
+    EM_CHAT.modelBusy=false;EM_CHAT.modelProgress='';emConversationRender();
   }
-  const input=$('#emChatText');if(!input){EM_CHAT.pending=false;emConversationMicStatus('فیلد گفتار در دسترس نیست؛ ابزار را دوباره باز کنید.',true);emConversationStatus(EM_CHAT.micStatus);return false}
-  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
-  EM_CHAT.pending=false;EM_CHAT.listening=true;EM_CHAT.recognition=recognition;EM_CHAT.recognitionLocal=local;
-  emConversationMicStatus(local?'میکروفون فعال است؛ تشخیص گفتار روی همین دستگاه انجام می‌شود.':'میکروفون فعال است؛ پردازش بیرونی فقط با تأیید همین نوبت مجاز شد.');
-  emConversationStatus('در حال شنیدن نوبت گفتاری…');emConversationRender();
-  let finalParts=[],seen=Object.create(null),heard=false;
-  recognition.onresult=function(event){
-    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return;
-    heard=true;let interim='';
-    for(let i=event.resultIndex||0;i<event.results.length;i++){
-      const item=event.results[i];if(!item||!item[0])continue;
-      if(item.isFinal){if(!seen[i]){finalParts.push(String(item[0].transcript||'').trim());seen[i]=true}}
-      else interim+=String(item[0].transcript||'');
+}
+function emConversationBeginRecognition(sessionToken){
+  if(EM_CHAT.pending||EM_CHAT.listening){emConversationStatus('در حال شنیدن یا تبدیل گفتار هستم؛ برای توقف «پایان مکالمه» را بزنید.');return Promise.resolve(false)}
+  if(EM_CHAT.recognition||EM_CHAT.recognitionStart){emConversationStatus('ابتدا میکروفون فعال را متوقف کنید.');return Promise.resolve(false)}
+  const api=emConversationAsr();
+  if(!api||typeof api.startListening!=='function'){emConversationMicStatus('موتور تشخیص محلی بارگذاری نشده است؛ صفحه را تازه‌سازی کنید.',true);return Promise.resolve(false)}
+  if(!EM_CHAT.modelReady){emConversationMicStatus('ابتدا دکمهٔ «دریافت مدل فارسی محلی» را بزنید؛ صوت به سرویس بیرونی ارسال نمی‌شود.',true);return Promise.resolve(false)}
+  const input=$('#emChatText');if(!input){emConversationMicStatus('فیلد گفتار در دسترس نیست؛ ابزار را دوباره باز کنید.',true);return Promise.resolve(false)}
+  const request=++EM_CHAT.recognitionToken;
+  EM_CHAT.pending=true;EM_CHAT.listening=false;EM_CHAT.text='';
+  emConversationStatus('در حال آماده‌سازی میکروفون و مدل محلی…');emConversationRender();
+  const current=()=>request===EM_CHAT.recognitionToken&&sessionToken===EM_CHAT.sessionToken&&EM_CHAT.active;
+  const reset=()=>{EM_CHAT.recognition=null;EM_CHAT.recognitionStart=null;EM_CHAT.pending=false;EM_CHAT.listening=false;emConversationRender()};
+  const onStatus=status=>{
+    if(!current()||!status)return;
+    if(status.phase==='preparing'||status.phase==='loading'){
+      EM_CHAT.pending=true;EM_CHAT.listening=false;
+      emConversationMicStatus(status.phase==='loading'?'در حال بارگذاری مدل محلی روی دستگاه…':'در حال آماده‌سازی میکروفون…');
+      emConversationStatus(EM_CHAT.micStatus);
+    }else if(status.phase==='listening'){
+      EM_CHAT.pending=false;EM_CHAT.listening=true;
+      emConversationMicStatus('میکروفون فعال است؛ Whisper فارسی گفتار را روی همین دستگاه پردازش می‌کند.');
+      emConversationStatus('در حال شنیدن نوبت گفتاری… پس از مکث، تبدیل محلی آغاز می‌شود.');
+    }else if(status.phase==='transcribing'){
+      EM_CHAT.pending=true;EM_CHAT.listening=false;
+      const percent=Number.isFinite(status.progress)?' '+Math.round(status.progress)+'٪':'';
+      emConversationMicStatus('در حال تبدیل گفتار با مدل محلی فارسی…'+percent);
+      emConversationStatus('گفتار ثبت شد؛ تشخیص Whisper روی دستگاه انجام می‌شود…'+percent);
     }
-    EM_CHAT.text=[finalParts.join(' ').trim(),interim.trim()].filter(Boolean).join(' ');
-    const area=$('#emChatText');if(area)area.value=EM_CHAT.text;
-    emConversationStatus('گفتار در حال تبدیل به متن است؛ پس از مکث، تحلیل کامل و پاسخ ساخته می‌شود.');
+    emConversationRender();
   };
-  recognition.onerror=function(event){
-    if(request!==EM_CHAT.recognitionToken)return;
-    emConversationMicStatus(emConversationErrorText(event),true);emConversationStatus(EM_CHAT.micStatus+' برای تلاش دوباره می‌توانید میکروفون را شروع کنید.');
-  };
-  recognition.onend=function(){
-    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken)return;
-    if(EM_CHAT.recognition===recognition)EM_CHAT.recognition=null;
-    EM_CHAT.listening=false;
-    const finalText=finalParts.join(' ').trim()||(heard?EM_CHAT.text.trim():'');
-    if(!finalText){emConversationStatus('گفتاری ثبت نشد؛ برای تلاش دوباره میکروفون را شروع کنید یا متن را بنویسید.');emConversationRender();return}
-    EM_CHAT.text=finalText;const area=$('#emChatText');if(area)area.value=finalText;
-    emConversationMicStatus(local?'گفتار روی دستگاه به متن تبدیل شد.':'گفتار با سرویس بیرونی مرورگر به متن تبدیل شد؛ برنامه آن را در ذخیره‌ساز ثبت نمی‌کند، اما نگهداری داده در آن سرویس را تضمین نمی‌کند.');
+  const onTranscript=text=>{
+    if(!current())return;
+    const finalText=api.normalizeText?api.normalizeText(text):String(text||'').trim();
+    reset();
+    if(!finalText){emConversationMicStatus('گفتاری تشخیص داده نشد؛ دوباره تلاش کنید یا متن را دستی وارد کنید.',true);emConversationStatus(EM_CHAT.micStatus);return}
+    EM_CHAT.text=finalText;
+    const area=$('#emChatText');if(area)area.value=finalText;
+    emConversationMicStatus('گفتار با مدل Whisper فارسی روی همین دستگاه به متن تبدیل شد؛ صوت ارسال یا ذخیره نشد.');
     emConversationAnalyze(finalText,{newTurn:true,clearDraftAfter:true,speak:EM_CHAT.autoReply,autoContinue:true});
   };
-  try{recognition.start();return true}
-  catch(e){
-    EM_CHAT.recognition=null;EM_CHAT.listening=false;emConversationMicStatus('شروع میکروفون ممکن نشد؛ اجازهٔ دسترسی یا پشتیبانی مرورگر را بررسی کنید.',true);return false;
+  const onError=error=>{
+    if(!current())return;
+    reset();emConversationMicStatus(emConversationAsrError(error),true);emConversationStatus(EM_CHAT.micStatus+' برای تلاش دوباره می‌توانید میکروفون را شروع کنید.');
+  };
+  let startPromise;
+  try{
+    startPromise=api.startListening({silenceMs:1500,maxDurationMs:30000,onStatus:onStatus,onTranscript:onTranscript,onError:onError});
+    EM_CHAT.recognitionStart=startPromise;
+  }catch(error){
+    reset();emConversationMicStatus(emConversationAsrError(error),true);emConversationStatus(EM_CHAT.micStatus);return Promise.resolve(false);
   }
+  return Promise.resolve(startPromise).then(session=>{
+    if(!current()){if(session&&typeof session.cancel==='function')session.cancel();return false}
+    EM_CHAT.recognition=session;EM_CHAT.recognitionStart=null;EM_CHAT.pending=false;EM_CHAT.listening=true;
+    emConversationMicStatus('میکروفون فعال است؛ تشخیص گفتار با مدل محلی فارسی انجام می‌شود.');
+    emConversationStatus('در حال شنیدن نوبت گفتاری…');emConversationRender();return true;
+  }).catch(error=>{
+    if(!current())return false;
+    reset();emConversationMicStatus(emConversationAsrError(error),true);emConversationStatus(EM_CHAT.micStatus+' برای تلاش دوباره می‌توانید میکروفون را شروع کنید.');return false;
+  });
 }
 async function emConversationStart(automatic){
-  if(EM_CHAT.pending||EM_CHAT.listening){emConversationStatus('در حال شنیدن هستم؛ برای توقف «پایان مکالمه» را بزنید.');return false}
+  if(EM_CHAT.pending||EM_CHAT.listening){emConversationStatus('در حال شنیدن یا تبدیل گفتار هستم؛ برای توقف «پایان مکالمه» را بزنید.');return false}
+  if(!EM_CHAT.modelReady){emConversationMicStatus('ابتدا مدل محلی فارسی را دریافت کنید؛ هیچ صدایی به سرویس بیرونی فرستاده نمی‌شود.',true);return false}
   clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
   const wasActive=EM_CHAT.active;
   if(!wasActive){EM_CHAT.active=true;EM_CHAT.sessionToken++}
   if(automatic){EM_CHAT.text='';EM_CHAT.editTurnId=null;const input=$('#emChatText');if(input)input.value=''}
   emConversationStopAudio();emStopPlaybackOnly(false);
-  emConversationStatus('در حال آماده‌سازی میکروفون؛ ابتدا تشخیص محلی فارسی بررسی می‌شود…');
+  emConversationStatus('در حال آماده‌سازی میکروفون؛ گفتار فقط با مدل محلی پردازش می‌شود…');
   const session=EM_CHAT.sessionToken;
   const started=await emConversationBeginRecognition(session);
   if(session!==EM_CHAT.sessionToken)return false;
-  if(!started&&!wasActive){EM_CHAT.active=false;EM_CHAT.sessionToken++;if(/آماده‌سازی|آماده سازی|بررسی پشتیبانی/.test(EM_CHAT.status))emConversationStatus('مکالمه شروع نشد؛ میکروفون یا پشتیبانی گفتار را بررسی کنید.')}
+  if(!started&&!wasActive){EM_CHAT.active=false;EM_CHAT.sessionToken++;if(/آماده‌سازی|مدل محلی/.test(EM_CHAT.status))emConversationStatus('مکالمه شروع نشد؛ مدل، میکروفون یا مجوز دسترسی را بررسی کنید.')}
   emConversationRender();return started;
 }
 function emConversationStopRecognition(){
   EM_CHAT.recognitionToken++;EM_CHAT.pending=false;EM_CHAT.listening=false;
-  const recognition=EM_CHAT.recognition;EM_CHAT.recognition=null;
-  if(recognition){recognition.onresult=recognition.onerror=recognition.onend=null;try{if(typeof recognition.abort==='function')recognition.abort();else recognition.stop()}catch(e){}}
+  const starting=EM_CHAT.recognitionStart;EM_CHAT.recognitionStart=null;
+  const session=EM_CHAT.recognition;EM_CHAT.recognition=null;
+  if(starting&&typeof starting.cancel==='function'){try{starting.cancel()}catch(e){}}
+  if(session&&typeof session.cancel==='function'){try{const stopped=session.cancel();if(stopped&&typeof stopped.catch==='function')stopped.catch(()=>{})}catch(e){}}
+  emConversationRender();
 }
 function emConversationStopAudio(){
   EM_CHAT.replyAudioToken++;
@@ -10967,28 +10998,18 @@ function emConversationStop(){
 function emConversationClear(){
   emConversationStop();
   const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
-  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
-  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus=EM_CHAT.modelReady?'مدل Whisper فارسی آماده است؛ صوت به سرویس بیرونی ارسال نمی‌شود.':'برای تشخیص محلی، مدل فارسی را یک‌بار دریافت کنید (~۵۷ MiB).';EM_CHAT.micBad=false;
   if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
   emConversationStatus('تاریخچهٔ مکالمه از حافظهٔ موقت پاک شد.');emConversationRender();
 }
 function emConversationCleanup(){
   emConversationStop();
   const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
-  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
-  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus=EM_CHAT.modelReady?'مدل Whisper فارسی آماده است؛ صوت به سرویس بیرونی ارسال نمی‌شود.':'برای تشخیص محلی، مدل فارسی را یک‌بار دریافت کنید (~۵۷ MiB).';EM_CHAT.micBad=false;
   if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
   EM_CHAT.status='مکالمه متوقف شد؛ داده‌های موقت گفتار پاک شدند.';emConversationRender();
-}
-async function emConversationInstall(){
-  const SR=emConversationSpeechCtor();
-  if(!SR||typeof SR.install!=='function'){emConversationMicStatus('این مرورگر نصب بستهٔ گفتار محلی را پشتیبانی نمی‌کند.',true);return false}
-  emConversationMicStatus('درخواست نصب بستهٔ فارسی روی دستگاه…');
-  try{
-    const ok=await SR.install({langs:['fa-IR'],quality:'dictation',processLocally:true});
-    EM_CHAT.installAvailable=!ok;emConversationMicStatus(ok?'بسته نصب شد؛ برای استفادهٔ محلی دوباره میکروفون را شروع کنید.':'نصب کامل نشد؛ می‌توانید متن را دستی وارد کنید یا فقط با رضایت صریح از مسیر بیرونی استفاده کنید.',!ok);
-    emConversationRender();return !!ok;
-  }catch(e){emConversationMicStatus('نصب محلی ممکن نشد؛ مرورگر یا سیاست صفحه اجازه نداد.',true);return false}
 }
 function emConversationScheduleListen(sessionToken){
   clearTimeout(EM_CHAT.timer);emConversationStatus('پاسخ آماده شد؛ برای نوبت بعد آماده می‌شوم…');

@@ -6,23 +6,30 @@ const path = require('node:path');
 const EmotionEngine = require('../emotion-engine.js');
 const Conversation = require('../lib/emotion-conversation.js');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const localAsr = fs.readFileSync(path.join(root, 'lib/asr/persian-local-asr.js'), 'utf8');
+assert.match(html, /<script src="lib\/asr\/persian-local-asr\.js"><\/script>/);
 assert.match(html, /<script src="lib\/emotion-conversation\.js"><\/script>/);
 assert.match(html, /id="emChatText" oninput="emConversationInputChanged\(\)"/);
 assert.match(html, /EM_LAST=analysis;emRender\(analysis\)/);
 assert.match(html, /function emConversationCleanup\(\)/);
-assert.match(html, /processLocally=true/);
-assert.match(html, /function emConversationLocalFallbackMessage\(availability,installAvailable\)/);
-assert.match(html, /دکمهٔ «نصب گفتار فارسی محلی» را بزنید/);
-assert.match(html, /این مرورگر API تشخیص گفتار محلی را پشتیبانی نمی‌کند/);
-assert.match(html, /مجوز Microphone را برای همین نشانی روی Allow بگذارید/);
-assert.match(html, /event\.error==='audio-capture'/);
-assert.match(html, /window\.confirm\(/);
+assert.match(html, /function emConversationBeginRecognition\(sessionToken\)/);
 assert.match(html, /emConversationAnalyze\(snapshot,\{newTurn:true,clearDraftAfter:true/);
 assert.match(html, /emConversationAnalyze\(finalText,\{newTurn:true,clearDraftAfter:true/);
-assert.match(serviceWorker, /shahr-advisor-pc-v41/);
-assert.match(serviceWorker, /\.\/lib\/emotion-conversation\.js/);
+assert.match(html, /Whisper فارسی روی همین دستگاه/);
+assert.match(html, /دریافت مدل فارسی محلی \(~۵۷ MiB\)/);
+assert.doesNotMatch(html, /SpeechRecognition|webkitSpeechRecognition|emChatRemoteConsent|remoteConsent/);
+assert.match(localAsr, /language: 'fa'/);
+assert.match(localAsr, /whisper-base-q5_1-fa/);
+assert.match(localAsr, /same-origin Whisper\.cpp WASM worker/);
+assert.match(localAsr, /context\.transcribeData\(mono/);
+assert.doesNotMatch(localAsr, /transcribeFile\s*\(/);
+assert.match(localAsr, /MODEL_CACHE_HEADER/);
+assert.match(serviceWorker, /shahr-advisor-pc-v43/);
+assert.match(serviceWorker, /shahr-advisor-asr-v2/);
+assert.match(serviceWorker, /\.\/lib\/asr\/whisper\/wasm\/whisper-node\.wasm/);
 const conversationStart = html.indexOf('function emConversationInputChanged');
 const conversationEnd = html.indexOf('function emStopPlaybackOnly', conversationStart);
 assert.ok(conversationStart >= 0 && conversationEnd > conversationStart);
@@ -39,7 +46,7 @@ assert.match(Conversation.buildReply(sad, sad.text), /متأسفم|عجله نک
 const happy = EmotionEngine.analyze('چه روز خوبی دارم و خوشحالم');
 assert.match(Conversation.buildReply(happy, happy.text), /خوشحالم/);
 
-const question = EmotionEngine.analyze('چطور این کار را انجام بدهم؟');
+const question = EmotionEngine.analyze('چطور می‌توانم برای وام اقدام کنم؟');
 assert.match(Conversation.buildReply(question, question.text), /زمینهٔ بیشتری/);
 
 const riskText = 'من خودم را می‌کشم';
@@ -71,4 +78,4 @@ assert.equal(Conversation.processTurn(EmotionEngine, 'x', state, {}).reason, 'sh
 assert.equal(Conversation.processTurn(null, 'متن معتبر', state, {}).reason, 'engine');
 
 assert.equal(Conversation.buildReply({ ok: false }, ''), 'متوجه نشدم؛ اگر مایلید، جمله را دوباره بگویید یا بنویسید.');
-console.log('emotion-conversation: offline replies, multi-turn state, 20-layer analysis and safety prompt passed');
+console.log('emotion-conversation: offline replies, multi-turn state, local Whisper ASR wiring, 20-layer analysis and safety prompt passed');
