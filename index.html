@@ -10431,7 +10431,7 @@ function emoTool(){
   <div class="card thead"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${emE(t.t)}</b><small>${emE(t.d)}</small></div></div>
   <section class="card em-chat-card" id="emChat">
     <div class="em-chat-head"><span class="pic" style="background:#8F426F">${ICON('voice',19)}</span><b>گفتگوی مستقیم فارسی</b><span class="em-live" id="emChatLive">تحلیل زنده</span></div>
-    <p class="fine">گفتار با مدل چندزبانهٔ Whisper همین برنامه به متن تبدیل می‌شود؛ مدل فارسی‌پذیر است و روی دستگاه اجرا می‌شود. با اقدام جداگانهٔ شما، فایل مدل پین‌شده از Hugging Face یک‌بار دریافت (۵۹٫۷ MB، حدود ۵۷ MiB)، از نظر اندازه و SHA-256 بررسی و در حافظهٔ نهان مرورگر ذخیره می‌شود. پس از آن تشخیص می‌تواند آفلاین باشد. صدای میکروفون هرگز به شبکه، Web Speech API یا سرویس گفتار بیرونی فرستاده نمی‌شود. میکروفون به HTTPS یا localhost نیاز دارد؛ در file:// ورود متن دستی فعال می‌ماند. حافظهٔ RAM لازم از حجم فایل بیشتر است و به دستگاه/مرورگر بستگی دارد؛ روی دستگاه کم‌حافظه ممکن است مدل بارگذاری نشود. متن و پاسخ پیش از ادامه قابل بازبینی‌اند؛ پاسخ قاعده‌محور و عمومی است، نه مشاورهٔ تخصصی.</p>
+    <p class="fine">گفتار با مدل چندزبانهٔ Whisper همین برنامه به متن تبدیل می‌شود؛ مدل فارسی‌پذیر است و روی دستگاه اجرا می‌شود. با اقدام جداگانهٔ شما، فایل مدل پین‌شده از Hugging Face یک‌بار دریافت (۵۹٫۷ MB، حدود ۵۷ MiB)، از نظر اندازه و SHA-256 بررسی و در حافظهٔ نهان مرورگر ذخیره می‌شود. پس از آن تشخیص می‌تواند آفلاین باشد. صدای میکروفون هرگز به شبکه، Web Speech API یا سرویس گفتار بیرونی فرستاده نمی‌شود. میکروفون به HTTPS یا localhost نیاز دارد؛ در file:// ورود متن دستی فعال می‌ماند. حافظهٔ RAM لازم از حجم فایل بیشتر است و به دستگاه/مرورگر بستگی دارد؛ روی دستگاه کم‌حافظه ممکن است مدل بارگذاری نشود. پرسش‌های مقرراتی در متن اسناد ثبت‌شده و بارگذاری‌شدهٔ قابل‌جست‌وجو بررسی می‌شوند؛ پاسخ با نقل‌قول و نشانی سند/صفحه همراه است و اگر مستند کافی نباشد، صریحاً اعلام می‌شود. سایر پیام‌ها پاسخ همراهانهٔ قاعده‌محور می‌گیرند؛ این ابزار جایگزین نظر کارشناس مجاز بانک نیست.</p>
     <div class="em-chat-state" id="emChatStatus" role="status" aria-live="polite">${emE(EM_CHAT.status)}</div>
     <div class="row em-actions">
       <button class="btn pri" id="emChatStart" onclick="emConversationStart()">${ICON('voice',16)}شروع مکالمه</button>
@@ -10791,6 +10791,14 @@ function emConversationSet(key,value){
   EM_CHAT[key]=!!value;
 }
 function emConversationHelper(){return window.EmotionConversation||null}
+function emConversationGroundedReply(text,helper,fallback){
+  if(!helper||typeof helper.isRegulatoryQuestion!=='function'||!helper.isRegulatoryQuestion(text))return fallback;
+  if(helper.needsImmediateSupport&&helper.needsImmediateSupport(text))return fallback;
+  try{
+    if(typeof grAsk==='function'&&typeof grText==='function')return grText(grAsk(text,{mode:'all'}));
+  }catch(error){console.warn('موتور پاسخ مستند مکالمه در دسترس نبود',error)}
+  return (typeof GR_NO==='string'?GR_NO:'پاسخ قطعی از اسناد موجود قابل استخراج نیست.')+' موتور جست‌وجوی بخشنامه‌ها در دسترس نیست؛ لطفاً متن سند را بررسی کنید یا دوباره تلاش کنید.';
+}
 function emConversationInputChanged(){
   const input=$('#emChatText');if(!input)return;
   EM_CHAT.text=input.value;
@@ -10815,11 +10823,14 @@ function emConversationAnalyze(text,options){
   if(raw.length<2){emConversationStatus('برای تحلیل، جملهٔ کامل‌تری وارد کنید.');return null}
   const E=emEngine();if(!E){emConversationStatus('موتور تحلیل احساسات در دسترس نیست.');return null}
   const helper=emConversationHelper();let result;
-  if(helper&&typeof helper.processTurn==='function')result=helper.processTurn(E,raw,EM_CHAT,options);
-  else{
+  if(helper&&typeof helper.processTurn==='function'){
+    const turnOptions=Object.assign({},options,{replyBuilder:(analysis,message,fallback)=>emConversationGroundedReply(message,helper,fallback)});
+    result=helper.processTurn(E,raw,EM_CHAT,turnOptions);
+  }else{
     let analysis;try{analysis=E.analyze(raw)}catch(e){emConversationStatus('تحلیل متن انجام نشد؛ دوباره تلاش کنید.');return null}
     if(!analysis||!analysis.ok){emConversationStatus('متن کافی برای تحلیل نیست.');return null}
-    const reply=helper?helper.buildReply(analysis,raw):'متوجه شدم. دوست دارید کدام بخش را با هم بیشتر بررسی کنیم؟';
+    const emotionalReply=helper?helper.buildReply(analysis,raw):'متوجه شدم. دوست دارید کدام بخش را با هم بیشتر بررسی کنیم؟';
+    const reply=emConversationGroundedReply(raw,helper,emotionalReply);
     const summary=helper?helper.summary(analysis):{label:analysis.primary.label,sentiment:analysis.sentiment.label,score:analysis.sentiment.score,tags:[],confidence:analysis.primary.confidence};
     const turns=EM_CHAT.turns.slice();let index=-1;
     if(!options.newTurn&&options.revisionId!=null)index=turns.findIndex(x=>x.id===options.revisionId);
@@ -10833,7 +10844,7 @@ function emConversationAnalyze(text,options){
   EM_CHAT.editTurnId=options.clearDraftAfter?null:turn.id;EM_CHAT.text=options.clearDraftAfter?'':raw;EM_CHAT.lastAnalysis=analysis;
   EM_LAST=analysis;emRender(analysis);emLive(false);
   const output=$('#emOut');if(output)output.innerHTML='<div class="em-chat-analysis-note">نتایج زیر مربوط به آخرین پیام گفتگوی مستقیم است؛ متن ورودی مستقل بالا جداگانه نگه‌داری می‌شود.</div>'+output.innerHTML;
-  emConversationStatus('تمام لایه‌های تحلیل به‌روز شد؛ پاسخ گفتگویی آماده است.');
+  emConversationStatus('تحلیل گفتار به‌روز شد؛ پاسخ گفتگویی یا پاسخ مستند به اسناد آماده است.');
   emConversationRender();
   if(options.speak&&EM_CHAT.autoReply)emConversationSpeakReply(reply,analysis);
   else if(options.autoContinue&&EM_CHAT.active){
