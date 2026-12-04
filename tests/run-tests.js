@@ -5,10 +5,12 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const enh = require(path.join(ROOT, 'js', 'enhancements.js'));
 const superPdf = require(path.join(ROOT, 'js', 'super-pdf-advisor.js'));
+const localAsr = require(path.join(ROOT, 'lib', 'asr', 'persian-local-asr.js'));
 
 let passed = 0;
 let failed = 0;
@@ -29,6 +31,10 @@ function test(name, fn) {
 test('All required offline assets and lib/ files exist', () => {
   const required = [
     'index.html',
+    'serve_local.py',
+    'tests/test_serve_local.py',
+    'Start-ShahrCreditAdvisor.bat',
+    'start-mac-linux.command',
     'sw.js',
     'manifest.webmanifest',
     'icon.svg',
@@ -38,7 +44,17 @@ test('All required offline assets and lib/ files exist', () => {
     'lib/pdf.min.js',
     'lib/pdf.worker.min.js',
     'lib/ocr-core.js',
-    'lib/ocr-fas.js'
+    'lib/ocr-fas.js',
+    'lib/asr/persian-local-asr.js',
+    'lib/asr/whisper/index.js',
+    'lib/asr/whisper/worker.js',
+    'lib/asr/whisper/wasm/whisper-node.js',
+    'lib/asr/whisper/wasm/whisper-node.wasm',
+    'lib/asr/licenses/README.md',
+    'lib/asr/licenses/whisper-node-MIT.txt',
+    'lib/asr/licenses/whisper-base-model-MIT.txt',
+    'tests/asr-local.test.js',
+    'tests/whisper-runtime.test.mjs'
   ];
   for (const rel of required) {
     const p = path.join(ROOT, rel);
@@ -50,6 +66,47 @@ test('All required offline assets and lib/ files exist', () => {
   }
 });
 
+test('app-owned Whisper ASR validates its offline model, local sample rate, and no-browser-fallback policy', () => {
+  assert.strictEqual(localAsr.modelId, 'whisper-base-q5_1-fa');
+  assert.strictEqual(localAsr.modelRevision, '362722b3fdcd2300b58a8286933ead1c48619667');
+  assert.ok(localAsr.modelUrl.includes('/' + localAsr.modelRevision + '/ggml-base-q5_1.bin'));
+  assert.strictEqual(localAsr.modelSha256, '422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898');
+  assert.strictEqual(localAsr.modelBytes, 59707625);
+  assert.strictEqual(localAsr.modelCacheName, 'shahr-advisor-asr-v2');
+  assert.strictEqual(localAsr.sampleRate, 16000);
+  assert.strictEqual(localAsr.normalizeText('  سلام\n  دنیا  '), 'سلام دنیا');
+
+  const mono = new Float32Array([1, 0, 0, -1, 0, 0]);
+  const resampled = localAsr.resampleMono(mono, 48000, 16000);
+  assert.strictEqual(resampled.length, 2);
+  assert.ok(Math.abs(resampled[0] - 1 / 3) < 1e-6);
+  assert.ok(Math.abs(resampled[1] + 1 / 3) < 1e-6);
+
+  const model = new Uint8Array(localAsr.modelBytes);
+  new DataView(model.buffer).setUint32(0, 0x67676d6c, true);
+  assert.doesNotThrow(() => localAsr.validateModelBytes(model));
+  assert.throws(() => localAsr.validateModelBytes(model.subarray(0, 30 * 1024 * 1024)), /unexpected size/);
+  new DataView(model.buffer).setUint32(0, 0, true);
+  assert.throws(() => localAsr.validateModelBytes(model), /valid Whisper/);
+
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const coach = fs.readFileSync(path.join(ROOT, 'lib', 'collections-coach.js'), 'utf8');
+  assert.doesNotMatch(html + coach, /SpeechRecognition|webkitSpeechRecognition/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'Start-ShahrCreditAdvisor.bat'), 'utf8'), /serve_local\.py/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'start-mac-linux.command'), 'utf8'), /serve_local\.py/);
+  const localServer = fs.readFileSync(path.join(ROOT, 'serve_local.py'), 'utf8');
+  assert.match(localServer, /ThreadingHTTPServer\(\(\"127\.0\.0\.1\"/);
+  assert.match(localServer, /http:\/\/localhost:/, 'launcher should use the same secure localhost origin as the PWA server');
+  new vm.Script(fs.readFileSync(path.join(ROOT, 'lib', 'asr', 'persian-local-asr.js'), 'utf8'), { filename: 'persian-local-asr.js' });
+  for (const rel of ['lib/asr/whisper/index.js', 'lib/asr/whisper/worker.js', 'lib/asr/whisper/wasm/whisper-node.js']) {
+    execFileSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(path.join(ROOT, rel)) });
+  }
+});
+
+test('actual Whisper ESM API reads its model from Cache Storage and transcribes data without network', () => {
+  execFileSync(process.execPath, ['--experimental-default-type=module', path.join(ROOT, 'tests', 'whisper-runtime.test.mjs')], { stdio: 'inherit' });
+});
+
 test('index.html references enhancements CSS/JS and lib/ paths cleanly', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes('href="css/enhancements.css"'), 'index.html missing css/enhancements.css');
@@ -59,6 +116,8 @@ test('index.html references enhancements CSS/JS and lib/ paths cleanly', () => {
   assert.ok(html.includes("lib/pdf.worker.min.js"), 'index.html missing lib/pdf.worker.min.js');
   assert.ok(html.includes("lib/ocr-core.js"), 'index.html missing lib/ocr-core.js');
   assert.ok(html.includes("lib/ocr-fas.js"), 'index.html missing lib/ocr-fas.js');
+  assert.ok(html.includes('lib/asr/persian-local-asr.js'), 'index.html missing the local Persian ASR bridge');
+  assert.ok(html.includes('PersianLocalASR'), 'index.html must connect to the app-owned ASR engine');
 });
 
 test('sw.js precaches all offline assets including enhancements and lib/', () => {
@@ -71,7 +130,12 @@ test('sw.js precaches all offline assets including enhancements and lib/', () =>
     './lib/pdf.min.js',
     './lib/pdf.worker.min.js',
     './lib/ocr-core.js',
-    './lib/ocr-fas.js'
+    './lib/ocr-fas.js',
+    './lib/asr/persian-local-asr.js',
+    './lib/asr/whisper/index.js',
+    './lib/asr/whisper/worker.js',
+    './lib/asr/whisper/wasm/whisper-node.js',
+    './lib/asr/whisper/wasm/whisper-node.wasm'
   ];
   for (const asset of expected) {
     assert.ok(sw.includes(asset), 'sw.js missing asset: ' + asset);

@@ -75,20 +75,22 @@ const Coach = require('../lib/collections-coach.js');
   assert.equal(privacyFeedback.checks.length, 4);
   assert.equal(privacyFeedback.passed, 4);
 
-  // Exercise the privacy gate with a mock SpeechRecognition API. This verifies
-  // application logic, not real browser support or speech-recognition quality.
+  // Exercise the app-owned Whisper integration using a local-only mock engine.
   const oldDocument = global.document;
+  const oldLocalAsr = global.PersianLocalASR;
   const oldSpeechRecognition = global.SpeechRecognition;
+  const oldWebkitSpeechRecognition = global.webkitSpeechRecognition;
   const oldConfirm = global.confirm;
   const oldNeuralTTS = global.NeuralTTS;
   const oldAudioContext = global.AudioContext;
-  let available = 'unavailable';
+  let modelInstalled = false;
   let starts = 0;
-  let confirms = 0;
-  const consent = { checked: false };
-  const transcript = { value: '' };
+  let cancellations = 0;
+  let activeOptions = null;
+  let pendingResolve = null;
+  let resolveStart = null;
+  const transcript = { value: 'متن پیشین' };
   const status = { textContent: '', classList: { toggle() {} } };
-  let lastRecognition;
   const voiceInput = { value: '' };
   const voiceStatus = { textContent: '' };
   const voiceSpeakStatus = { textContent: '' };
@@ -107,21 +109,19 @@ const Coach = require('../lib/collections-coach.js');
       return source;
     }
   }
-  class FakeRecognition {
-    constructor() { this.processLocally = false; lastRecognition = this; }
-    static async available(options) {
-      assert.deepEqual(options.langs, ['fa-IR']);
-      assert.equal(options.processLocally, true);
-      return available;
-    }
-    start() { starts += 1; }
-    stop() { if (this.onend) this.onend(); }
-    abort() {}
+  function makeSession(options) {
+    return {
+      async stop() {
+        options.onStatus({ phase: 'transcribing', progress: 100 });
+        options.onTranscript('من قسط را واریز کردم');
+        return { text: 'من قسط را واریز کردم' };
+      },
+      async cancel() { cancellations += 1; }
+    };
   }
   global.document = {
     hidden: false,
     getElementById(id) {
-      if (id === 'ccRemoteConsent') return consent;
       if (id === 'ccCustomer') return transcript;
       if (id === 'ccVoiceInput') return voiceInput;
       if (id === 'ccMicStatus') return status;
@@ -132,38 +132,55 @@ const Coach = require('../lib/collections-coach.js');
       return null;
     }
   };
-  global.SpeechRecognition = FakeRecognition;
-  global.confirm = () => { confirms += 1; return false; };
+  global.SpeechRecognition = class ForbiddenBrowserSpeechRecognition { constructor() { throw new Error('browser speech API must not be used'); } };
+  global.webkitSpeechRecognition = global.SpeechRecognition;
+  global.PersianLocalASR = {
+    modelId: 'test-whisper-fa',
+    async getModelStatus() { return { supported: true, installed: modelInstalled, loaded: false, modelId: 'test-whisper-fa' }; },
+    async downloadModel(options) {
+      if (options && options.onProgress) {
+        options.onProgress({ phase: 'downloading', loaded: 1024 * 1024, total: 2 * 1024 * 1024, progress: 50 });
+        options.onProgress({ phase: 'loading' });
+        options.onProgress({ phase: 'ready' });
+      }
+      modelInstalled = true;
+      return { installed: true, loaded: true };
+    },
+    describeError(code) { return 'local ASR error: ' + String(code || 'unknown'); },
+    normalizeText(text) { return String(text || '').replace(/\s+/g, ' ').trim(); },
+    startListening(options) {
+      starts += 1;
+      activeOptions = options;
+      if (pendingResolve) {
+        const session = makeSession(options);
+        const promise = new Promise(resolve => { resolveStart = () => resolve(session); });
+        promise.cancel = () => { cancellations += 1; };
+        return promise;
+      }
+      options.onStatus({ phase: 'listening' });
+      return Promise.resolve(makeSession(options));
+    }
+  };
   try {
-    await Coach.toggleDictation();
-    assert.equal(starts, 0, 'remote recognition must not start without checkbox consent');
-    assert.equal(confirms, 0, 'unchecked consent must not trigger a confirmation');
+    await Coach.refreshAsrModelStatus();
+    assert.match(status.textContent, /۵۷ MiB|model/i);
+    assert.equal(starts, 0);
 
-    consent.checked = true;
-    await Coach.toggleDictation();
-    assert.equal(starts, 0, 'remote recognition must not start if the confirmation is declined');
-    assert.equal(confirms, 1);
+    assert.equal(await Coach.installLocalSpeech(), true, 'the model button should install the bundled-model workflow');
+    assert.equal(modelInstalled, true);
+    assert.equal(await Coach.refreshAsrModelStatus(), true);
 
-    global.confirm = () => { confirms += 1; return true; };
+    // Dictation uses the installed local model and appends its editable transcript.
+    const startedDictation = await Coach.toggleDictation();
+    assert.equal(startedDictation, true);
+    assert.equal(starts, 1);
+    assert.equal(typeof activeOptions.onTranscript, 'function');
     await Coach.toggleDictation();
-    assert.equal(starts, 1, 'remote recognition should start only after both consent steps');
-    assert.equal(lastRecognition.lang, 'fa-IR');
-    assert.equal(lastRecognition.processLocally, false);
-    const finalResult = [{ transcript: 'من قسط را واریز کردم' }];
-    finalResult.isFinal = true;
-    lastRecognition.onresult({ resultIndex: 0, results: [finalResult] });
-    assert.match(transcript.value, /من قسط را واریز کردم/);
-    Coach.cleanup();
+    assert.equal(transcript.value, 'متن پیشین من قسط را واریز کردم');
+    assert.match(status.textContent, /مدل محلی فارسی/);
 
-    available = 'available';
-    consent.checked = false;
-    await Coach.toggleDictation();
-    assert.equal(starts, 2, 'available local recognition should not require remote-service consent');
-    assert.equal(lastRecognition.processLocally, true);
-    Coach.cleanup();
-
-    // The direct voice-conversation tab should prefer local fa-IR recognition,
-    // transcribe a completed turn, run the existing analyzer, and expose its reply.
+    // The direct voice conversation uses the same local model, then keeps the
+    // existing local analyzer and offline Persian TTS response pipeline.
     Coach.setField('manualIntent', 'auto');
     global.NeuralTTS = {
       async init() {},
@@ -175,28 +192,21 @@ const Coach = require('../lib/collections-coach.js');
     };
     global.AudioContext = FakeAudioContext;
     Coach.setTab('voice');
-    consent.checked = false;
-    const confirmsBeforeLocalVoice = confirms;
-    await Coach.startVoiceConversation();
-    assert.equal(starts, 3);
-    assert.equal(lastRecognition.processLocally, true);
-    assert.equal(confirms, confirmsBeforeLocalVoice, 'local conversation must not ask for online-service confirmation');
-    const voiceResult = [{ transcript: 'من قسط را واریز کردم' }];
-    voiceResult.isFinal = true;
-    lastRecognition.onresult({ resultIndex: 0, results: [voiceResult] });
-    lastRecognition.onend();
+    assert.equal(await Coach.startVoiceConversation(), true);
+    assert.equal(starts, 2);
+    assert.equal(activeOptions.onStatus instanceof Function, true);
+    activeOptions.onTranscript('من قسط را واریز کردم');
     assert.equal(voiceInput.value, 'من قسط را واریز کردم');
     assert.match(voicePanel.innerHTML, /من قسط را واریز کردم/);
     assert.match(voicePanel.innerHTML, /پرداخت دوباره را پیشنهاد نمی‌کنم/);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(playedClips, 1, 'an analyzed voice turn should synthesize and play the reply');
+    assert.equal(playedClips, 1, 'a local transcript should synthesize and play the existing reply');
     assert.equal(synthesized[0].voice, 'amir', 'the existing default speaker must remain selected');
     await new Promise(resolve => setTimeout(resolve, 650));
-    assert.equal(starts, 4, 'after reading a reply, the default voice mode should listen for the next turn');
-    assert.equal(lastRecognition.processLocally, true, 'automatic next-turn listening must retain local-first recognition');
+    assert.equal(starts, 3, 'after a reply, automatic listening should start another local ASR turn');
     Coach.stopVoiceConversation();
 
-    // The same response pipeline is available for corrected, manually entered text.
+    // The same response pipeline accepts corrected, manually entered text.
     voiceInput.value = 'مهلت بیشتری می‌خواهم';
     const typedTurn = Coach.submitVoiceTranscript();
     assert.equal(typedTurn.intent, 'arrangement');
@@ -204,48 +214,42 @@ const Coach = require('../lib/collections-coach.js');
     Coach.clearVoiceConversation();
     assert.doesNotMatch(voicePanel.innerHTML, /من قسط را واریز کردم|مهلت بیشتری می‌خواهم/);
 
-    available = 'unavailable';
-    consent.checked = false;
-    const startsBeforeVoiceGate = starts;
-    const confirmsBeforeVoiceGate = confirms;
-    await Coach.startVoiceConversation();
-    assert.equal(starts, startsBeforeVoiceGate, 'voice mode must not use remote recognition without checkbox consent');
-    assert.equal(confirms, confirmsBeforeVoiceGate, 'unchecked voice consent must not trigger a confirmation');
-    assert.match(voiceStatus.textContent, /برای حفظ محرمانگی/);
+    // If the model is absent, speech capture is blocked rather than falling back
+    // to any browser/cloud recognition service.
+    modelInstalled = false;
+    await Coach.refreshAsrModelStatus();
+    const beforeMissingModel = starts;
+    assert.equal(await Coach.startVoiceConversation(), false);
+    assert.equal(starts, beforeMissingModel);
+    assert.match(voiceStatus.textContent, /مدل فارسی محلی/);
 
-    consent.checked = true;
-    global.confirm = () => { confirms += 1; return false; };
-    await Coach.startVoiceConversation();
-    assert.equal(starts, startsBeforeVoiceGate, 'voice mode must stop when per-turn remote confirmation is declined');
-    assert.equal(confirms, confirmsBeforeVoiceGate + 1);
-
-    global.confirm = () => { confirms += 1; return true; };
-    await Coach.startVoiceConversation();
-    assert.equal(starts, startsBeforeVoiceGate + 1, 'remote voice recognition requires checkbox consent and a fresh confirmation');
-    assert.equal(lastRecognition.processLocally, false);
-    Coach.stopVoiceConversation();
-    consent.checked = false;
+    // Navigation while microphone startup is pending cancels the local capture.
+    modelInstalled = true;
+    await Coach.refreshAsrModelStatus();
     Coach.setTab('coach');
-
-    let resolveAvailability;
-    FakeRecognition.available = () => new Promise(resolve => { resolveAvailability = resolve; });
+    pendingResolve = () => { if (resolveStart) resolveStart(); };
     const startsBeforeCancel = starts;
     const pendingStart = Coach.toggleDictation();
-    assert.equal(typeof resolveAvailability, 'function');
-    Coach.cleanup(); // Simulate navigating away while capability detection is pending.
-    resolveAvailability('available');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(starts, startsBeforeCancel + 1);
+    Coach.cleanup();
+    resolveStart();
+    pendingResolve = null;
     await pendingStart;
-    assert.equal(starts, startsBeforeCancel, 'navigation must cancel pending microphone initialization');
+    assert.ok(cancellations >= 1, 'cleanup should cancel an in-flight local microphone session');
+    assert.equal(global.PersianLocalASR.modelId, 'test-whisper-fa');
   } finally {
     Coach.cleanup();
     if (oldDocument === undefined) delete global.document; else global.document = oldDocument;
+    if (oldLocalAsr === undefined) delete global.PersianLocalASR; else global.PersianLocalASR = oldLocalAsr;
     if (oldSpeechRecognition === undefined) delete global.SpeechRecognition; else global.SpeechRecognition = oldSpeechRecognition;
+    if (oldWebkitSpeechRecognition === undefined) delete global.webkitSpeechRecognition; else global.webkitSpeechRecognition = oldWebkitSpeechRecognition;
     if (oldConfirm === undefined) delete global.confirm; else global.confirm = oldConfirm;
     if (oldNeuralTTS === undefined) delete global.NeuralTTS; else global.NeuralTTS = oldNeuralTTS;
     if (oldAudioContext === undefined) delete global.AudioContext; else global.AudioContext = oldAudioContext;
   }
 
-  console.log('collections-coach: classifications, safeguards, verified facts, course, glossary, scenarios, practice checks, dictation privacy gate, and direct voice conversation flow passed');
+  console.log('collections-coach: classifications, safeguards, verified facts, course, glossary, scenarios, practice checks, app-owned local ASR and direct voice conversation flow passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
