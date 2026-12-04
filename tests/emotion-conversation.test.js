@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const EmotionEngine = require('../emotion-engine.js');
 const Conversation = require('../lib/emotion-conversation.js');
 
@@ -21,13 +22,33 @@ assert.match(html, /emConversationAnalyze\(finalText,\{newTurn:true,clearDraftAf
 assert.match(html, /Whisper فارسی روی همین دستگاه/);
 assert.match(html, /دریافت مدل فارسی محلی \(~۵۷ MiB\)/);
 assert.doesNotMatch(html, /SpeechRecognition|webkitSpeechRecognition|emChatRemoteConsent|remoteConsent/);
+assert.match(html, /function emConversationGroundedReply\(text,helper,fallback\)/);
+assert.match(html, /replyBuilder:\(analysis,message,fallback\)=>emConversationGroundedReply\(message,helper,fallback\)/);
+assert.match(html, /grText\(grAsk\(text,\{mode:'all'\}\)\)/);
+assert.match(html, /پاسخ با نقل‌قول و نشانی سند\/صفحه همراه است/);
+const replyStart = html.indexOf('function emConversationGroundedReply');
+const replyEnd = html.indexOf('\nfunction emConversationInputChanged', replyStart);
+assert.ok(replyStart >= 0 && replyEnd > replyStart, 'the conversation route helper should be extractable for focused tests');
+const replyContext = { console: { warn: () => {} }, GR_NO: 'پاسخ قطعی از اسناد موجود قابل استخراج نیست.' };
+vm.createContext(replyContext);
+vm.runInContext(html.slice(replyStart, replyEnd) + '\nthis.emConversationGroundedReply = emConversationGroundedReply;', replyContext);
+let routed = null;
+replyContext.grAsk = (text, options) => { routed = { text, options }; return { verdict: 'ok' }; };
+replyContext.grText = () => 'متن مستند: «شرط تسهیلات»\nنشانی: بخشنامه آزمایشی، صفحه ۲';
+const routeHelper = { isRegulatoryQuestion: Conversation.isRegulatoryQuestion, needsImmediateSupport: Conversation.needsImmediateSupport };
+assert.match(replyContext.emConversationGroundedReply('شرایط تسهیلات در بخشنامه چیست؟', routeHelper, 'پاسخ عمومی'), /نشانی: بخشنامه آزمایشی، صفحه ۲/);
+assert.equal(routed.options.mode, 'all', 'spoken and typed regulation questions must search every registered/uploaded document');
+assert.equal(replyContext.emConversationGroundedReply('از نرخ سود ناراحتم', routeHelper, 'پاسخ همراهانه'), 'پاسخ همراهانه');
+assert.equal(routed.text, 'شرایط تسهیلات در بخشنامه چیست؟', 'non-regulatory messages should not invoke the document search');
+replyContext.grAsk = () => { throw new Error('search unavailable'); };
+assert.match(replyContext.emConversationGroundedReply('بخشنامهٔ بارگذاری‌شده را توضیح بده', routeHelper, 'پاسخ عمومی'), /پاسخ قطعی از اسناد موجود قابل استخراج نیست/);
 assert.match(localAsr, /language: 'fa'/);
 assert.match(localAsr, /whisper-base-q5_1-fa/);
 assert.match(localAsr, /same-origin Whisper\.cpp WASM worker/);
 assert.match(localAsr, /context\.transcribeData\(mono/);
 assert.doesNotMatch(localAsr, /transcribeFile\s*\(/);
 assert.match(localAsr, /MODEL_CACHE_HEADER/);
-assert.match(serviceWorker, /shahr-advisor-pc-v43/);
+assert.match(serviceWorker, /shahr-advisor-pc-v44/);
 assert.match(serviceWorker, /shahr-advisor-asr-v2/);
 assert.match(serviceWorker, /\.\/lib\/asr\/whisper\/wasm\/whisper-node\.wasm/);
 const conversationStart = html.indexOf('function emConversationInputChanged');
@@ -48,6 +69,13 @@ assert.match(Conversation.buildReply(happy, happy.text), /خوشحالم/);
 
 const question = EmotionEngine.analyze('چطور می‌توانم برای وام اقدام کنم؟');
 assert.match(Conversation.buildReply(question, question.text), /زمینهٔ بیشتری/);
+assert.equal(Conversation.isRegulatoryQuestion('شرایط تسهیلات در بخشنامه چیست؟'), true);
+assert.equal(Conversation.isRegulatoryQuestion('بخشنامهٔ بارگذاری‌شده را توضیح بده'), true);
+assert.equal(Conversation.isRegulatoryQuestion('دربارهٔ بخشنامه‌های بانکی آپلودشده صحبت کن و توضیح بده'), true);
+assert.equal(Conversation.isRegulatoryQuestion('بند ۳ را توضیح بده'), true);
+assert.equal(Conversation.isRegulatoryQuestion('وام برای کارکنان چه شرایطی داره'), true);
+assert.equal(Conversation.isRegulatoryQuestion('از نرخ سود ناراحتم'), false, 'a non-question emotional statement should keep the supportive path');
+assert.equal(Conversation.isRegulatoryQuestion('چرا امروز ناراحتم؟'), false, 'unrelated questions should keep the supportive path');
 
 const riskText = 'من خودم را می‌کشم';
 const risk = EmotionEngine.analyze(riskText);
@@ -74,8 +102,17 @@ assert.equal(second.turn.id, 2);
 const revised = Conversation.processTurn(EmotionEngine, 'امروز واقعاً خیلی خوشحالم', { turns: second.turns, nextTurnId: second.nextTurnId }, { revisionId: 1 });
 assert.equal(revised.turns.length, 2, 'editing a draft must update its turn rather than append a duplicate');
 assert.equal(revised.turn.text, 'امروز واقعاً خیلی خوشحالم');
+const sourceAnswer = 'متن مستند: «حداکثر مدت بازپرداخت ۳۶ ماه است.»\nنشانی: بخشنامه آزمایشی، صفحه ۲';
+const grounded = Conversation.processTurn(EmotionEngine, 'حداکثر مدت بازپرداخت در بخشنامه چند ماه است؟', state, {
+  newTurn: true,
+  replyBuilder: (analysis, text, fallback) => Conversation.isRegulatoryQuestion(text) ? sourceAnswer : fallback
+});
+assert.equal(grounded.turn.reply, sourceAnswer, 'a grounded answer should replace the generic response in the shared turn pipeline');
+assert.equal(grounded.turns[0].reply, sourceAnswer, 'the saved conversation turn should retain its citation');
+const safeOverride = Conversation.processTurn(EmotionEngine, riskText, state, { newTurn: true, replyBuilder: () => 'پاسخ مقرراتی ناامن' });
+assert.match(safeOverride.turn.reply, /خدمات اضطراری محل/, 'the safety response must not be replaced by document routing');
 assert.equal(Conversation.processTurn(EmotionEngine, 'x', state, {}).reason, 'short');
 assert.equal(Conversation.processTurn(null, 'متن معتبر', state, {}).reason, 'engine');
 
 assert.equal(Conversation.buildReply({ ok: false }, ''), 'متوجه نشدم؛ اگر مایلید، جمله را دوباره بگویید یا بنویسید.');
-console.log('emotion-conversation: offline replies, multi-turn state, local Whisper ASR wiring, 20-layer analysis and safety prompt passed');
+console.log('emotion-conversation: grounded regulation routing, citations, multi-turn state, local Whisper ASR wiring, 20-layer analysis and safety prompt passed');
