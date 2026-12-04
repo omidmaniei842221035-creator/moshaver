@@ -367,6 +367,91 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   .screen{overflow:visible;padding:0}.doc{border:0}
   .chk input{display:none}
 }
+
+/* ---------- v3.9 تحلیل احساسات متن و تگ‌گذاری عاطفی؛ v4.0 صدای عصبی آفلاین؛ v4.1 فقط صداهای فارسی ---------- */
+.em-ta{min-height:170px;resize:vertical;line-height:2.1;font-size:14px}
+.em-top{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+.em-top>.card{margin-bottom:12px;min-width:0}
+.em-chips{margin-top:9px}
+.em-actions{margin-top:10px}
+.em-chat-card{border-color:#E7D9E1;background:linear-gradient(135deg,#FFFDFE,#FBF7FA)}
+.em-chat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.em-chat-head b{font-size:14px}.em-chat-state{margin:9px 0;padding:8px 10px;border-radius:9px;border:1px solid #E5DDE5;background:#fff;color:var(--ink2);font-size:11px;line-height:1.8}.em-chat-state.live{border-color:#B8DFC8;background:#F0FAF3;color:#17633B}.em-chat-state.bad,#emChatMicStatus.bad{color:var(--bad)!important}
+.em-chat-transcript{min-height:74px;max-height:180px;resize:vertical}.em-chat-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:7px}.em-chat-log{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;margin-top:8px}.em-chat-empty{border:1px dashed #D8D1D8;border-radius:10px;padding:14px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.9}
+.em-chat-turn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 10px}.em-chat-turn small{display:block;font-size:10px;color:var(--ink3);line-height:1.7}.em-chat-turn .user{margin:5px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9}.em-chat-turn .answer{background:#F8F1F5;border-radius:8px;padding:8px;color:#4E2940;font-size:11.5px;line-height:1.9;white-space:pre-wrap}.em-chat-turn .tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.em-chat-tag{border:1px solid #E6D9E1;border-radius:20px;padding:1px 7px;font-size:9.5px;color:#704E62;background:#FCF8FA}.em-chat-analysis-note{border:1px solid #D9C5D2;background:#FCF8FA;color:#704E62;border-radius:9px;padding:6px 9px;margin-bottom:9px;font-size:10px;line-height:1.8}
+@media(max-width:520px){.em-chat-controls{grid-template-columns:1fr}}
+.em-hero:after{background:linear-gradient(90deg,var(--c,var(--brand)),var(--gold))}
+.em-hero .big{font-size:23px}
+.em-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;position:relative;z-index:1}
+.em-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;line-height:1.9}
+.em-chip:not(.pr):before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#fff);flex:none}
+.em-chip b{color:var(--gold2);font-weight:800}
+.em-chip.pr{opacity:.78;font-weight:400}
+.em-spk .row{gap:8px}
+.em-voice{display:flex;align-items:center;gap:9px;margin-top:10px}
+.em-voice>span{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.em-voice{min-width:0}
+.em-voice .inp{flex:1;min-width:0;width:100%;padding:8px 10px;font-size:12px;text-overflow:ellipsis}
+.em-spk .row>*,.em-actions>*{min-width:0}
+.em-spk .row .btn,.em-actions .btn{white-space:normal}
+.em-kbd{white-space:nowrap}
+@media (max-width:600px){.em-kbd{display:none}}
+.em-prog{height:4px;border-radius:3px;background:var(--line);margin-top:9px;overflow:hidden;display:none}
+.em-prog.on{display:block}
+.em-prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.em-live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink3);margin-inline-start:8px;vertical-align:middle}
+.em-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#2E9E5B}
+.em-live.on{color:#B7791F}
+.em-live.on:before{background:#D9902F;animation:emPulse .6s infinite alternate}
+@keyframes emPulse{from{opacity:.3}to{opacity:1}}
+.em-save{margin-top:9px}
+.em-grid{display:grid;gap:12px}
+.em-col{min-width:0}
+.em-kv{margin-bottom:0}
+.em-kv .kc b{font-size:13.5px}
+.em-emo{display:grid;grid-template-columns:104px 1fr 44px;gap:7px 9px;align-items:center;font-size:11.5px}
+.em-emo span{color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-emo b{font-size:11px;color:var(--navy);text-align:left;direction:ltr}
+.em-bar{height:6px;border-radius:6px;background:#ECEEF2;overflow:hidden}
+.em-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--brand))}
+.em-layers{margin:0 -2px}
+.em-layer{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line2);cursor:pointer}
+.em-layer:last-child{border-bottom:0}
+.em-layer .em-no{width:26px;height:26px;border-radius:8px;background:#F4F5F8;color:var(--navy);display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none}
+.em-layer b{display:block;font-size:12.5px;font-weight:700;line-height:1.6}
+.em-layer small{display:block;font-size:10.5px;color:var(--ink3);line-height:1.75}
+.em-layer .em-bar{margin-top:5px}
+.em-layer .em-hits{display:none;flex-wrap:wrap;gap:4px;margin-top:6px}
+.em-layer.open .em-hits{display:flex}
+.em-layer.open{background:#FCFCFD}
+.em-hit{font-size:10.5px;padding:1px 7px;border-radius:6px;background:#F7F8FA;border:1px solid var(--line);color:var(--ink2);line-height:1.8}
+.em-hit i{font-style:normal;color:var(--ink3);font-size:10px}
+.em-hit.neg{background:var(--badb);border-color:#F3C2CA;color:var(--bad)}
+.em-seg{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:8px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.em-seg:last-child{margin-bottom:0}
+.em-seg.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(165,15,30,.09);background:#FFFCFC}
+.em-sh{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.em-tg{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:#F7F8FA;color:var(--c,var(--ink2));border:1px solid var(--line);line-height:1.8}
+.em-tg.pr{color:var(--ink3);font-weight:400}
+@supports (background:color-mix(in srgb,red 10%,white)){.em-tg{background:color-mix(in srgb,var(--c,#888) 11%,#fff);border-color:color-mix(in srgb,var(--c,#888) 30%,#fff)}}
+.em-txt{font-size:13.5px;line-height:2.15}
+.em-txt mark{background:#FFF4E0;color:inherit;border-radius:4px;padding:0 2px;border-bottom:1.5px solid #F5D9A8}
+.em-txt mark.strong{background:#FBE3E6;border-bottom-color:#EE8E9C;font-weight:700}
+.em-pros{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.em-pros span{font-size:10px;color:var(--ink3);background:#F7F8FA;border:1px solid var(--line);border-radius:5px;padding:0 6px;line-height:1.9}
+.em-pros.big{margin-top:0}
+.em-pros.big span{font-size:11.5px;color:var(--ink2);padding:3px 9px;border-radius:7px}
+.em-pre{white-space:pre-wrap;word-break:break-word;background:#FAFBFC;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12.5px;line-height:2;max-height:280px;overflow:auto;margin:0;font-family:inherit}
+.em-pre.ltr{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7}
+.em-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.em-row .btn{flex:1;min-width:112px;margin-top:0}
+@media (min-width:900px){
+  .em-top{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+  .em-grid{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);align-items:start;gap:16px}
+  .em-kv{grid-template-columns:repeat(3,1fr)}
+  .em-ta{min-height:150px}
+  .em-spk .row{flex-direction:column}
+  .em-spk .row .btn{width:100%}
+}
 </style>
 <style id="pc-css">
 /* =====================================================================
@@ -504,7 +589,7 @@ body.pc .nav>[data-go=home]{order:1}body.pc .nav>[data-go=catalog]{order:2}body.
         <div class="hd"><span class="ic" data-ic="spark" data-s="18"></span><div><b>مشاوره سریع هوشمند</b><small>شرح درخواست مشتری را به زبان ساده وارد کنید</small></div></div>
         <textarea id="freeText" placeholder="نمونه: شرکت تولیدی با فروش سالانه ۳۰۰ میلیارد ریال، برای خرید مواد اولیه ۸۰ میلیارد ریال تسهیلات می‌خواهد؛ وثیقه ملک تجاری و رتبه اعتباری B دارد."></textarea>
         <div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1.4" onclick="smartAnalyze()"><span data-ic="bolt" data-s="17"></span>تحلیل و تهیه گزارش</button><button class="btn ghost" onclick="fromTextToForm()">فرم کامل</button></div>
-        <div onclick="HIST.length=0;CUR='tools';openTool('aihub')" style="margin-top:10px;display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;opacity:.92"><span data-ic="info" data-s="15"></span><span style="flex:1">پرسش از بخشنامه‌ها، خلاصه، مقایسه، گراف ارتباطات و پایش تعارض — دستیار هوشمند آفلاین</span><b>‹</b></div>
+        <div onclick="HIST.length=0;CUR='tools';openTool('aihub')" style="margin-top:10px;display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;opacity:.92"><span data-ic="info" data-s="15"></span><span style="flex:1">پرسش از بخشنامه‌ها، خلاصه، مقایسه، گراف ارتباطات و پایش تعارض — دستیار هوشمند آفلاین</span><b>‹</b></div><div onclick="HIST.length=0;CUR='tools';openTool('emotion')" style="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;opacity:.92"><span data-ic="smile" data-s="15"></span><span style="flex:1">تحلیل احساسات متن، افزودن خودکار تگ‌های عاطفی و خوانش صوتی احساسی — ۲۰ لایه، آفلاین</span><b>‹</b></div>
       </div>
       <div class="sh"><h3>خدمات سامانه</h3></div>
       <div class="tiles">
@@ -632,7 +717,7 @@ body.pc .nav>[data-go=home]{order:1}body.pc .nav>[data-go=catalog]{order:2}body.
         <div id="pf_coefBox" style="display:none"><div class="fl">ضریب ثابت <small>(سقف ۴ برای بالای ۱۰ میلیارد ریال)</small></div><input class="inp" id="pf_coef" inputmode="decimal" placeholder="۴"></div>
         <button class="btn pri block" style="margin-top:14px" onclick="saveProfile(false)">ثبت تغییرات</button>
       </div></div>
-      <div class="card"><div class="ch"><span class="bar"></span>درباره سامانه</div><p class="pp" style="font-size:12px;color:var(--ink2)">سامانه مشاور اعتباری نسخه ۳٫۸ (نهایی) — ابزار پشتیبان تصمیم برای بازاریابی تسهیلات و تعهدات، مبتنی بر «ضوابط و مقررات اعتباری و حدود اختیارات ارکان اعتباری ۱۴۰۵» و ۷ بخشنامه مرتبط. اطلاعات فقط روی همین دستگاه ذخیره می‌شود و برای کار به اینترنت نیاز ندارد.</p><button class="btn ghost block" style="margin-top:10px;color:var(--bad)" onclick="resetAll()">پاک‌سازی اطلاعات سامانه</button></div>
+      <div class="card"><div class="ch"><span class="bar"></span>درباره سامانه</div><p class="pp" style="font-size:12px;color:var(--ink2)">سامانه مشاور اعتباری نسخه ۴٫۱ — ابزار پشتیبان تصمیم برای بازاریابی تسهیلات و تعهدات، مبتنی بر «ضوابط و مقررات اعتباری و حدود اختیارات ارکان اعتباری ۱۴۰۵» و ۷ بخشنامه مرتبط. اطلاعات فقط روی همین دستگاه ذخیره می‌شود و برای کار به اینترنت نیاز ندارد.</p><button class="btn ghost block" style="margin-top:10px;color:var(--bad)" onclick="resetAll()">پاک‌سازی اطلاعات سامانه</button></div>
     </section>
   </main>
 
@@ -663,9 +748,14 @@ body.pc .nav>[data-go=home]{order:1}body.pc .nav>[data-go=catalog]{order:2}body.
     </div></div><div class="fine center">اطلاعات فقط روی همین دستگاه نگهداری می‌شود.</div></div>
   </div>
 
-  <div class="splash" id="splash"><span class="emb" data-emb="92"></span><b>سامانه مشاور اعتباری</b><small>پشتیبان تصمیم بازاریابی تسهیلات و تعهدات</small><div class="sl"><i></i></div><div class="ver">بانک شهر، مبتنی بر ضوابط و مقررات اعتباری ۱۴۰۵<br>نسخه ۳٫۸ (نهایی)</div></div>
+  <div class="splash" id="splash"><span class="emb" data-emb="92"></span><b>سامانه مشاور اعتباری</b><small>پشتیبان تصمیم بازاریابی تسهیلات و تعهدات</small><div class="sl"><i></i></div><div class="ver">بانک شهر، مبتنی بر ضوابط و مقررات اعتباری ۱۴۰۵<br>نسخه ۴٫۱</div></div>
   <div class="toast" id="toast"></div>
 </div>
+<script src="emotion-engine.js"></script>
+<script src="lib/emotion-conversation.js"></script>
+<script src="lib/tts/fa-reading-lexicon.js"></script>
+<script src="lib/tts/tts.js"></script>
+<script src="lib/collections-coach.js"></script>
 <script>
 /* ===== Rule parameters (قابل به‌روزرسانی با بخشنامه جدید) ===== */
 const PRM_DEF={khordCap:4,noGuarCap:3,mcardCap:3,maxRate:23,guarMinGrade:'D3',avgCoefMax:4,avgCoefThr:10,wcTrade:60,wcProd:90,gamPct:200,baratePct:90,auditThr:100,creditRefThr:100,morvAvg:10,staffGuarMult:20,seftehPct:130,seftehCommitPct:120,lcAvgPct:5,avgValidM:3,muniAvgValidM:6,faalanCapital:40};
@@ -736,7 +826,7 @@ function bn(n){ // billion rial pretty
   return num(n,2)+' میلیارد ریال';
 }
 const $=s=>document.querySelector(s);
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||(m.length>60?7000:2200))}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return store._m[k]||d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){store._m[k]=v}},_m:{}};
 function copyText(txt){
   const done=()=>toast('در حافظه کپی شد ✓');
@@ -1517,11 +1607,12 @@ const TITLES={home:['سامانه مشاور اعتباری','بانک شهر، 
 let CUR='home';const HIST=[];
 function show(v,push=true,sub){
   if(push&&CUR!==v)HIST.push(CUR);CUR=v;
+  if(v!=='tool'&&typeof ccCleanup==='function')ccCleanup();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='v-'+v));
   const t=TITLES[v]||['',''];$('#abTitle').textContent=t[0];$('#abSub').textContent=sub||t[1];
   const root=v==='home';$('#abBack').style.display=root?'none':'grid';$('#abLogo').style.display=root?'grid':'none';
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='report'&&b.dataset.go==='consult')||(v==='product'&&b.dataset.go==='catalog')||(v==='tool'&&b.dataset.go==='tools')));
-  $('#reportBar').style.display=v==='report'?'grid':'none';
+  if(typeof emStop==='function'&&(v!=='tool'||!document.getElementById('emText'))){emStop();if(typeof emConversationCleanup==='function')emConversationCleanup()}$('#reportBar').style.display=v==='report'?'grid':'none';
   $('#screen').scrollTop=0;
   if(v==='catalog')renderCatalog();if(v==='tools')renderToolList();if(v==='cases')renderCases();if(v==='home')renderHome();if(v==='profile')renderProfile();if(v==='docs')renderDocs();
   if(v==='consult'&&typeof scopeChip==='function')scopeChip();
@@ -1769,6 +1860,9 @@ function openProduct(id){
    ===================================================================== */
 const TOOLS=[
  {id:'smart',t:'ابزارهای هوشمند مشاوره و همراهی',d:'۱۲ ابزار: راهنمای انواع پرونده، کنترل نهایی صفر خطا، بهینه‌ساز درخواست، مقایسه سناریو، تحلیل جامع صورت مالی، معدل ۱ تا ۱۲ ماهه، مربی آموزشی، مصاحبه، خلاصه روز، داشبورد، پیگیری و چک‌لیست',ic:'spark',col:'#A50F1E'},
+ {id:'collections',t:'مربی مکالمه و پیگیری مطالبات',d:'دوره فن بیان و اصطلاحات بانکی، تحلیل پاسخ مشتری، پیشنهاد پاسخ گفتاری و گفتار به نوشتار با بازبینی انسانی',ic:'users',col:'#087B80'},
+ {id:'emotion',t:'تحلیل احساسات و تگ‌گذاری عاطفی متن',d:'موتور هوشمند آفلاین با ۲۰ لایه تحلیل: تشخیص لحن اداری، عاشقانه، خشم، غم، شادی، کنایه و … + افزودن خودکار تگ‌های احساسی و خوانش صوتی',ic:'smile',col:'#B4236E'},
+
  {id:'aigraph',t:'گراف ارتباطات بخشنامه‌ها',d:'۵ نما (شبکه، کانونی، خط زمان، ماتریس، فهرست)، مسیریابی، تحلیل اثر، سلامت شبکه و ۱۴ نوع ارتباط (۸ نوع پایه و ۶ نوع موتور هوش ارتباطات) با نشانی صفحه',ic:'link',col:'#E0592A'},
  {id:'infog',t:'خلاصه تصویری بخشنامه‌ها (اینفوگرافیک)',d:'طراحی خودکار اینفوگرافیک حرفه‌ای برای هر بخشنامه جدید؛ پوستر، استوری و اسلاید',ic:'img',col:'#B3121F'},
  {id:'aihub',t:'دستیار هوشمند بخشنامه‌ها',d:'پرسش‌وپاسخ، خلاصه، الزامات، مقایسه، تعارض و اثر بر پرونده‌ها — آفلاین',ic:'spark',col:'#5B3A8E'},
@@ -1793,11 +1887,15 @@ const TOOLS=[
 let TOOL=null;
 function renderToolList(){$('#toolList').innerHTML=TOOLS.map(t=>`<div class="prow" onclick="openTool('${t.id}')"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${t.t}</b><small>${t.d}</small></div><span class="chev">‹</span></div>`).join('')}
 function openTool(id){
+  if(id!=='emotion'&&typeof emConversationCleanup==='function')emConversationCleanup();
+  if(id!=='collections'&&typeof ccCleanup==='function')ccCleanup();
+  if(id==='collections'){if(typeof collectionsCoachTool==='function')collectionsCoachTool();else toast('مربی مکالمه بارگذاری نشد؛ صفحه را دوباره بارگذاری کنید');return}
   if(id==='growth'){openGrowth(LAST&&CUR==='report'?LAST.p:null);return}
   if(id==='rating'){openRatingTool();return}
   if(id==='circup'){regGuard(()=>circImport());return}
   if(id==='aihub'){aiHub();return}
   if(id==='smart'){smHub();return}
+  if(id==='emotion'){emoTool();return}
   if(id.startsWith('sm_')){SM_STACK=['hub'];smGo(id.slice(3));return}
   if(id==='aigraph'){aiGraph();return}
   if(id==='infog'){igTool();return}
@@ -1881,7 +1979,13 @@ function init(){
   $('#amount').addEventListener('input',syncUI);
   setTimeout(()=>{$('#splash').classList.add('hide');try{NB&&NB.statusBar&&NB.statusBar('#A50F1E')}catch(e){}setTimeout(()=>$('#splash').style.display='none',500);
     if(!PROFILE&&!store.get('sca_onb_skip',0)){$('#onb').style.display='flex'}},1700);
-  if(!NB&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+  if(!NB&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){try{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    /* اگر نسخهٔ تازه‌ای از برنامه در پس‌زمینه نصب شد، به کاربر بگو صفحه را دوباره بارگذاری کند تا کد جدید اجرا شود */
+    const hadSW=!!navigator.serviceWorker.controller;   /* فقط وقتی صفحه با نسخهٔ قبلی اجرا شده است */
+    navigator.serviceWorker.addEventListener('message',e=>{if(hadSW&&e&&e.data&&e.data.type==='sw-updated'&&typeof toast==='function'&&!EM_PLAY)setTimeout(()=>{if(!EM_PLAY)toast('نسخهٔ تازهٔ برنامه آماده شد؛ صفحه را دوباره بارگذاری کنید (F5)',15000)},1200)});
+  }catch(e){}}
+  try{emTtsFresh()}catch(e){}
 }
 // init() is called after regs.js + guar.js are loaded
 
@@ -10280,6 +10384,690 @@ function ratingCalc(){
   $('#rtOut').innerHTML=h;
 }
 
+/* =====================================================================
+   v4.1 — تحلیل احساسات متن، تگ‌گذاری عاطفی خودکار و خوانش صوتی با صدای عصبی آفلاین (فقط صداهای فارسی)
+   موتور: emotion-engine.js (EmotionEngine) — ۲۰ لایه تحلیل، بدون اینترنت
+   ===================================================================== */
+Object.assign(IC,{
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 9.5v.01M15 9.5v.01"/>',
+  voice:'<path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.4"/>',
+  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',
+  down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'
+});
+const EM_SAMPLES=[
+ ['نامه اداری','احتراماً به استحضار می‌رساند در خصوص درخواست تسهیلات مذکور، بررسی‌های لازم در واحد اعتبارات انجام پذیرفته و نتیجه متعاقباً ایفاد می‌گردد. خواهشمند است دستور فرمایید مدارک تکمیلی ارسال گردد.'],
+ ['پیام عاشقانه','عزیزم، دلم برایت تنگ شده. هر لحظه به یاد تو هستم و قلبم فقط برای تو می‌تپد. بی‌صبرانه منتظر دیدار دوباره‌ات هستم، عشقم.'],
+ ['اعتراض','این وضعیت واقعاً غیرقابل تحمل است! چند بار گفتم کار را درست انجام دهید ولی هیچ‌کس توجه نمی‌کند. از این همه بی‌مسئولیتی خسته شده‌ام!'],
+ ['غم و ناامیدی','دیگر هیچ امیدی ندارم. همه چیز برایم تمام شده و احساس می‌کنم تنهای تنها هستم. دلم گرفته و اشک می‌ریزم.'],
+ ['پرسش','چطور می‌توانم برای وام مسکن اقدام کنم؟ چه مدارکی لازم است و چقدر طول می‌کشد؟'],
+ ['تشکر','از لطف و زحمات شما بسیار سپاسگزارم. واقعاً ممنونم که با حوصله راهنمایی‌ام کردید.'],
+ ['کنایه','آفرین! واقعاً که عالی بود. چقدر هم منطقی! حتماً فکر کردید خیلی کار درستی کردید، نه؟'],
+ ['هشدار','توجه کنید! در صورت عدم پرداخت اقساط در موعد مقرر، جریمه دیرکرد اعمال می‌شود و پرونده به اجراییات ارجاع خواهد شد.']
+];
+const EM_MAXSEG=150;
+let EM_LAST=null,EM_Q=null,EM_I=0,EM_PLAY=false,EM_UTT=null,EM_T1=null,EM_T2=null,EM_VOICES=[],EM_AUTO=null,EM_AZURE=false,EM_ERR=0,EM_PEND=false;
+let EM_TTS=false,EM_TTSOK=null,EM_TTS_HOOK=null,EM_CTX=null,EM_SRC=[],EM_SCHED=0,EM_SEQ=0,EM_T3=null,EM_T4=null,EM_TM=[],EM_WAKE=null,EM_SAVING=false,EM_PREP=false,EM_TTS_RETRY=0,EM_DEVFAIL=false,EM_T5=null,EM_IDLE=0,EM_TTSERR='';
+let EM_CHAT={active:false,pending:false,listening:false,recognition:null,recognitionToken:0,sessionToken:0,timer:null,text:'',turns:[],editTurnId:null,nextTurnId:1,lastAnalysis:null,replyAudioToken:0,replySource:null,replyUtterance:null,autoReply:true,autoListen:true,remoteConsent:false,installAvailable:false,status:'برای شروع، میکروفون را بزنید؛ در صورت پشتیبانی، گفتار فارسی ابتدا روی دستگاه تشخیص داده می‌شود.',micStatus:'برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.',micBad:false,speakStatus:'',recognitionLocal:false};
+/* میزان تنوع آهنگ (۰ آرام … ۱ پرشور) به تفکیک تگ احساسی */
+const EM_EXPRESS={furious:1,angry:.85,excited:.9,urgent:.8,scared:.8,surprised:.8,anxious:.6,frustrated:.5,sarcastic:.5,contemptuous:.4,disgusted:.4,happy:.55,humorous:.5,pleading:.5,warning:.5,directive:.3,curious:.35,hopeful:.4,romantic:.35,intimate:.35,grateful:.25,casual:.35,semiformal:.25,polite:.22,trusting:.18,formal:.18,neutral:.18,calm:.05,sad:.05,longing:.12,hopeless:.05,ashamed:.05,uncertain:.22};
+const emE=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const emEngine=()=>window.EmotionEngine||null;
+const emClamp=(x,a,b)=>x<a?a:(x>b?b:x);
+const emPct=x=>(x>0?'+':x<0?'−':'')+num(Math.abs(x),0)+'٪';
+const emEmph=e=>e==='strong'?'قوی':e==='soft'?'نرم':e==='moderate'?'متوسط':'ندارد';
+
+function emoTool(){
+  const E=emEngine();
+  if(!E){toast('موتور تحلیل احساسات (emotion-engine.js) بارگذاری نشده است');return}
+  emStop();emConversationCleanup();TOOL='emotion';
+  const t=TOOLS.find(x=>x.id==='emotion')||{t:'تحلیل احساسات متن',d:'',ic:'smile',col:'#B4236E'};
+  const saved=store.get('sca_em_text','');
+  $('#toolBody').innerHTML=`
+  <div class="card thead"><span class="pic" style="background:${t.col}">${ICON(t.ic,21)}</span><div class="grow"><b>${emE(t.t)}</b><small>${emE(t.d)}</small></div></div>
+  <section class="card em-chat-card" id="emChat">
+    <div class="em-chat-head"><span class="pic" style="background:#8F426F">${ICON('voice',19)}</span><b>گفتگوی مستقیم فارسی</b><span class="em-live" id="emChatLive">تحلیل زنده</span></div>
+    <p class="fine">در حالت مکالمه، گفتار هر نوبت به متن تبدیل می‌شود، هر ۲۰ لایهٔ تحلیل احساسات خودکار به‌روز می‌شوند و یک پاسخ گفتگوییِ قاعده‌محور ساخته و (در صورت فعال‌بودن) با صدای فارسی انتخاب‌شده پخش می‌شود. پاسخ‌ها همدلانه و عمومی‌اند؛ پاسخ factual یا مشاورهٔ تخصصی نیستند.</p>
+    <div class="em-chat-state" id="emChatStatus" role="status" aria-live="polite">${emE(EM_CHAT.status)}</div>
+    <div class="row em-actions">
+      <button class="btn pri" id="emChatStart" onclick="emConversationStart()">${ICON('voice',16)}شروع مکالمه</button>
+      <button class="btn ghost" id="emChatStop" onclick="emConversationStop()" disabled>${ICON('stop',16)}پایان مکالمه</button>
+      <button class="btn ghost" onclick="emConversationSubmit()">تحلیل و پاسخ این متن</button>
+      <button class="btn ghost" onclick="emConversationSpeakCurrent()">🔊 شنیدن پاسخ فعلی</button>
+      <button class="btn ghost" onclick="emConversationClear()">پاک‌کردن مکالمه</button>
+      <button class="btn ghost sm" id="emChatInstall" onclick="emConversationInstall()" style="display:none">نصب گفتار فارسی محلی</button>
+    </div>
+    <div class="fine" id="emChatMicStatus">${emE(EM_CHAT.micStatus)}</div>
+    <label class="fl" for="emChatText">متن پیام (قابل بازبینی؛ تایپ کنید تا خودکار تحلیل و پاسخ شود)</label>
+    <textarea class="inp em-ta em-chat-transcript" id="emChatText" oninput="emConversationInputChanged()" placeholder="برای مکالمه میکروفون را شروع کنید؛ یا پیام خود را اینجا بنویسید…">${emE(EM_CHAT.text)}</textarea>
+    <div class="em-chat-controls">
+      <label class="chk"><input type="checkbox" id="emChatAutoReply" ${EM_CHAT.autoReply?'checked':''} onchange="emConversationSet('autoReply',this.checked)"><span>پس از هر نوبت گفتاری، پاسخ را خودکار با صدا پخش کن</span></label>
+      <label class="chk"><input type="checkbox" id="emChatAutoListen" ${EM_CHAT.autoListen?'checked':''} onchange="emConversationSet('autoListen',this.checked)"><span>پس از پاسخ، نوبت بعد را خودکار بشنو</span></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="emChatRemoteConsent" ${EM_CHAT.remoteConsent?'checked':''} onchange="emConversationSet('remoteConsent',this.checked)"><span>اگر تشخیص محلی فارسی در دسترس نبود، برای هر نوبت پس از تأیید جداگانه اجازه می‌دهم سرویس گفتار مرورگر صوت را بیرون از دستگاه پردازش کند.</span></label>
+    <div class="fine" id="emChatSpeakStatus">${emE(EM_CHAT.speakStatus)}</div>
+    <div class="em-chat-log" id="emChatLog">${emConversationHistoryMarkup()}</div>
+    <div class="fine">رونوشت و تاریخچه فقط در حافظهٔ موقت این صفحه‌اند و در ذخیره‌ساز برنامه ثبت نمی‌شوند؛ با «پاک‌کردن مکالمه» یا ترک ابزار پاک می‌شوند. سیاست نگهداری سرویس بیرونی خارج از کنترل برنامه است. تشخیص احساس صرفاً تخمینی و قاعده‌محور است. برای افکار آسیب به خود یا خطر فوری، از فرد مورداعتماد یا خدمات اضطراری محل کمک بگیرید.</div>
+  </section>
+  <div class="em-top">
+  <div class="card">
+    <div class="ch"><span class="bar"></span>متن ورودی مستقل <small style="font-weight:400;color:var(--ink3)">— تحلیل و تگ‌گذاری خودکار و هم‌زمان با تایپ</small><span class="em-live" id="emLive">تگ‌گذاری زنده</span></div>
+    <textarea class="inp em-ta" id="emText" placeholder="متن نامه، پیام، گفتگو یا پیش‌نویس را وارد کنید تا به‌صورت خودکار تحلیل و تگ‌گذاری شود…" oninput="emAuto()" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();emRun()}">${emE(saved)}</textarea>
+    <div class="chips em-chips">${EM_SAMPLES.map((s,i)=>`<span class="chip" onclick="emSample(${i})">${s[0]}</span>`).join('')}</div>
+    <div class="row em-actions"><button class="btn ghost" onclick="emRun()">${ICON('spark',16)}بازتحلیل<span class="em-kbd"> (Ctrl+Enter)</span></button><button class="btn ghost" onclick="emClear()">${ICON('trash',16)}پاک کردن</button></div>
+    <div class="fine">موتور آفلاین EmotionEngine ${emE(E.version)} — ${fa(E.LAYERS.length)} لایه تحلیل، ${fa(E.tagList().length)} تگ احساسی، ${fa(E.lexiconSize)} مدخل واژگانی. هیچ داده‌ای به اینترنت ارسال نمی‌شود.</div>
+  </div>
+  <div class="card em-spk" id="emSpk"><div class="row"><button class="btn dark" style="flex:1.5" id="emPlayBtn" onclick="emSpeak()">${ICON('play',16)}خوانش با صدای احساسی</button><button class="btn ghost" style="flex:.7" onclick="emStop()">${ICON('stop',16)}توقف</button></div><div class="em-prog" id="emProg"><i></i></div><div class="em-voice"><span>${ICON('voice',16)} گوینده</span><select class="inp" id="emVoice" onchange="emVoicePick(this.value)"></select></div><div class="fine" id="emVoiceSt"></div><div class="row em-save"><button class="btn ghost sm" onclick="emSaveAudio()">${ICON('down',15)}ذخیرهٔ فایل صوتی</button></div></div>
+  </div>
+  <div id="emOut"></div>`;
+  show('tool',true,'تگ‌گذاری عاطفی خودکار و خوانش صوتی — ۲۰ لایه، آفلاین');
+  $('#abTitle').textContent='تحلیل احساسات متن';
+  emVoiceInit();
+  emConversationRender();
+  if('speechSynthesis' in window){try{window.speechSynthesis.onvoiceschanged=emVoiceInit}catch(e){}}
+  if(window.NeuralTTS&&!EM_TTS_HOOK){try{EM_TTS_HOOK=window.NeuralTTS.on(emVoiceStatus)}catch(e){}}
+  setTimeout(()=>{const sv=$('#emVoice');emTtsPreload(sv?sv.value:'auto',false)},1200);
+  clearTimeout(EM_T4);EM_T4=setTimeout(emTtsIdle,7000);
+  if(saved.trim())emRun(true);
+}
+function emLive(on){const b=$('#emLive');if(b)b.classList.toggle('on',!!on)}
+function emAuto(){clearTimeout(EM_AUTO);const el=$('#emText');if(!el)return;emLive(true);clearTimeout(EM_T4);EM_T4=setTimeout(emTtsIdle,6000);const n=el.value.length;EM_AUTO=setTimeout(()=>{const el=$('#emText');if(!el)return;if(EM_PLAY){EM_PEND=true;return}const v=el.value;if(v.trim().length<2){$('#emOut').innerHTML='';EM_LAST=null;emLive(false);return}emRun(true)},n>6000?260:n>1500?140:70)}
+function emSample(i){const el=$('#emText');if(!el)return;el.value=EM_SAMPLES[i][1];emRun()}
+function emClear(){emStop();const el=$('#emText');if(el)el.value='';$('#emOut').innerHTML='';EM_LAST=null;store.set('sca_em_text','')}
+function emRun(silent){
+  const E=emEngine(),el=$('#emText');if(!E||!el)return;
+  const txt=el.value;
+  if(!txt.trim()){$('#emOut').innerHTML='';EM_LAST=null;if(!silent)toast('ابتدا متنی وارد کنید');return}
+  if(!silent)emStop();
+  store.set('sca_em_text',txt);
+  let a;try{a=E.analyze(txt)}catch(e){if(!silent)toast('خطا در تحلیل متن');return}
+  if(!a.ok){$('#emOut').innerHTML=`<div class="empty"><b>${emE(a.message||'متنی برای تحلیل وارد نشده است')}</b></div>`;EM_LAST=null;return}
+  EM_LAST=a;emRender(a);emLive(false);
+  const sv=$('#emVoice');if(sv&&!EM_PLAY)emTtsPreload(sv.value,false);
+}
+function emMark(s){
+  const t=s.text,es=(s.emphasis||[]).filter(e=>e&&e.start>=0&&e.end<=t.length&&e.end>e.start).sort((x,y)=>x.start-y.start||y.end-x.end);
+  let out='',pos=0;
+  for(const e of es){const st=Math.max(e.start,pos);if(e.end<=st)continue;out+=emE(t.slice(pos,st))+`<mark class="${e.level==='strong'?'strong':''}">${emE(t.slice(st,e.end))}</mark>`;pos=e.end}
+  return out+emE(t.slice(pos));
+}
+function emRender(a){
+  const E=emEngine(),p=a.primary,gp=a.globalProsody,cut=a.segments.length>EM_MAXSEG;
+  const lvl=s=>s>=66?'ok':s>=33?'warn':'mute';
+  const kindLbl={tone:'لحن',emotion:'عاطفه',prosody:'گفتار'};
+  const tags=a.tags.map(t=>`<span class="em-chip${t.kind==='prosody'?' pr':''}"${t.kind!=='prosody'?` style="--c:${t.color}"`:''} title="${kindLbl[t.kind]||''}">${t.emoji?emE(t.emoji)+' ':''}${emE(t.label)}<b>${num(t.score,0)}٪</b></span>`).join('');
+  const hero=`<div class="res em-hero" style="--c:${p.color}"><small>حالت غالب متن — اطمینان ${num(p.confidence,0)}٪</small><div class="big">${emE(p.emoji)} ${emE(p.label)}</div><small>${num(a.stats.words,0)} واژه • ${num(a.stats.sentences,0)} جمله • مطالعه حدود ${num(a.stats.readingSec,0)} ثانیه • تحلیل در ${num(a.ms,1)} میلی‌ثانیه</small><div class="em-tags">${tags}</div></div>`;
+  const kv=(lab,val,sub)=>`<div class="kc"><small>${lab}</small><b>${val}</b><span>${sub||'&nbsp;'}</span></div>`;
+  const met=`<div class="card"><div class="ch"><span class="bar"></span>شاخص‌های کلیدی</div><div class="kgrid em-kv">${kv('رسمیت',emE(a.formality.label),num(a.formality.score,0)+'٪')}${kv('شدت احساس',emE(a.intensity.label),num(a.intensity.score,0)+'٪')}${kv('انرژی کلام',emE(a.energy.label),num(a.energy.score,0)+'٪')}${kv('قطبیت',emE(a.sentiment.label),emPct(a.sentiment.score))}${kv('زمان غالب',emE(a.tense),'پیچیدگی '+num(a.complexity,0)+'٪')}${kv('سیر احساسی',emE(a.trajectory.label),a.trajectory.shift?emE(a.trajectory.shift):(a.letter.greeting||a.letter.closing?'ساختار نامه رسمی':'&nbsp;'))}</div></div>`;
+  const emo=Object.keys(a.emotions).map(k=>[k,a.emotions[k]]).filter(x=>x[1]>=4).sort((x,y)=>y[1]-x[1]).slice(0,10);
+  const emoCard=`<div class="card"><div class="ch"><span class="bar"></span>عاطفه‌های تشخیص‌داده‌شده</div>${emo.length?`<div class="em-emo">${emo.map(([k,v])=>`<span>${emE(E.EMOTION_LABELS[k]||k)}</span><div class="em-bar"><i style="width:${v}%"></i></div><b>${num(v,0)}٪</b>`).join('')}</div>`:'<div class="fine">واژه عاطفی شاخصی یافت نشد؛ لحن متن خنثی است.</div>'}</div>`;
+  const segs=a.segments.slice(0,EM_MAXSEG).map(s=>{const pr=s.prosody;return `<div class="em-seg" data-i="${s.i}"><div class="em-sh">${s.tags.map(t=>`<span class="em-tg" style="--c:${t.color}">${t.emoji?emE(t.emoji)+' ':''}${emE(t.label)}</span>`).join('')}${s.prosodyTags.map(x=>`<span class="em-tg pr">${emE(x)}</span>`).join('')}</div><div class="em-txt">${emMark(s)}</div><div class="em-pros"><span>سرعت ${num(pr.rate*100,0)}٪</span><span>زیر و بمی ${emPct(pr.pitch)}</span><span>بلندی ${num(pr.volume*100,0)}٪</span><span>مکث ${num(pr.pause,0)} م‌ث</span><span>تأکید ${emEmph(pr.emphasis)}</span></div></div>`}).join('');
+  const segCard=`<div class="card"><div class="ch"><span class="bar"></span>تگ‌گذاری جمله‌به‌جمله <small style="font-weight:400;color:var(--ink3)">— واژه‌های تأکیدی رنگی شده‌اند</small></div><div id="emSegs">${segs}</div>${cut?`<div class="fine">تنها ${num(EM_MAXSEG,0)} جمله نخست نمایش داده شده است (${num(a.segments.length,0)} جمله). خروجی کامل در بخش‌های زیر و فایل JSON موجود است.</div>`:''}</div>`;
+  const pros=`<div class="card"><div class="ch"><span class="bar"></span>پروفایل گفتار پیشنهادی (کل متن)</div><div class="em-pros big"><span>سرعت ${num(gp.rate*100,0)}٪</span><span>زیر و بمی ${emPct(gp.pitch)}</span><span>بلندی ${num(gp.volume*100,0)}٪</span><span>مکث ${num(gp.pause,0)} میلی‌ثانیه</span><span>تأکید ${emEmph(gp.emphasis)}</span><span>سبک: ${emE(gp.style)}</span></div><div class="fine">این مقادیر به‌صورت خودکار از تگ‌های احساسی استخراج می‌شوند و در خوانش صوتی روی هر جمله اعمال می‌گردند.</div></div>`;
+  const layers=a.layers.map((L,i)=>`<div class="em-layer" id="emL${i}" onclick="emLayer(${i})"><span class="em-no">${fa(L.n)}</span><div class="grow"><b>${emE(L.name)}</b><small>${emE(L.summary)}</small><div class="em-bar"><i style="width:${L.score}%"></i></div>${L.hits&&L.hits.length?`<div class="em-hits">${L.hits.map(h=>`<span class="em-hit${h.neg?' neg':''}">${emE(h.w)} <i>${emE(h.c)} ${num(h.s,1)}</i></span>`).join('')}</div>`:''}</div><span class="st ${lvl(L.score)}">${num(L.score,0)}٪</span></div>`).join('');
+  const layerCard=`<div class="card"><div class="ch"><span class="bar"></span>۲۰ لایه تحلیل <small style="font-weight:400;color:var(--ink3)">— برای دیدن شواهد هر لایه روی آن بزنید</small></div><div class="em-layers">${layers}</div></div>`;
+  const part=cut?{segments:a.segments.slice(0,EM_MAXSEG)}:a;
+  const tagged=`<div class="card"><div class="ch"><span class="bar"></span>متن تگ‌خورده (آماده خوانش)</div><pre class="em-pre">${emE(E.tagText(part))}</pre>${cut?'<div class="fine">نمایش محدود به جمله‌های نخست؛ کپی و دانلود شامل کل متن است.</div>':''}<div class="em-row"><button class="btn ghost sm" onclick="copyText(EM_LAST.tagged)">${ICON('copy',15)}کپی متن تگ‌خورده</button><button class="btn ghost sm" onclick="copyText(EM_LAST.text)">${ICON('copy',15)}کپی متن اصلی</button><button class="btn ghost sm" onclick="emDownload('emotion-tagged.txt',EM_LAST.tagged,'text/plain')">${ICON('down',15)}دانلود</button></div></div>`;
+  const ssml=`<div class="card"><div class="ch"><span class="bar"></span>خروجی SSML (استاندارد موتورهای گفتار)</div><div class="seg c2" id="emAz"><div class="opt${EM_AZURE?'':' on'}" data-v="0">استاندارد</div><div class="opt${EM_AZURE?' on':''}" data-v="1">همراه express-as</div></div><pre class="em-pre ltr">${emE(E.toSSML(part,{azure:EM_AZURE}))}</pre><div class="em-row"><button class="btn ghost sm" onclick="copyText(emEngine().toSSML(EM_LAST,{azure:EM_AZURE}))">${ICON('copy',15)}کپی SSML</button><button class="btn ghost sm" onclick="emDownload('emotion-tags.ssml',emEngine().toSSML(EM_LAST,{azure:EM_AZURE}),'application/ssml+xml')">${ICON('down',15)}دانلود SSML</button></div></div>`;
+  const json=`<div class="card"><div class="ch"><span class="bar"></span>خروجی JSON (لایه‌ها، تگ‌ها و پروفایل گفتار)</div><pre class="em-pre ltr" id="emJSON" style="display:none"></pre><div class="em-row"><button class="btn ghost sm" onclick="emShowJSON()">${ICON('list',15)}نمایش JSON</button><button class="btn ghost sm" onclick="copyText(emEngine().toJSON(EM_LAST))">${ICON('copy',15)}کپی JSON</button><button class="btn ghost sm" onclick="emDownload('emotion-analysis.json',emEngine().toJSON(EM_LAST),'application/json')">${ICON('down',15)}دانلود JSON</button></div></div>`;
+  $('#emOut').innerHTML=hero+`<div class="em-grid"><div class="em-col">${met}${emoCard}${segCard}</div><div class="em-col">${pros}${layerCard}${tagged}${ssml}${json}</div></div>`;
+  document.querySelectorAll('#emAz .opt').forEach(o=>o.onclick=()=>{EM_AZURE=o.dataset.v==='1';emRender(EM_LAST)});
+  if(EM_PLAY)emMarkSeg();
+}
+function emLayer(i){const el=$('#emL'+i);if(el)el.classList.toggle('open')}
+function emShowJSON(){const el=$('#emJSON');if(!el||!EM_LAST)return;if(el.style.display==='block'){el.style.display='none';return}el.textContent=EM_LAST.segments.length>EM_MAXSEG?'حجم خروجی زیاد است ('+num(EM_LAST.segments.length,0)+' جمله). از دکمه‌های کپی یا دانلود استفاده کنید.':emEngine().toJSON(EM_LAST);el.style.display='block'}
+function emDownload(name,txt,mime){try{const b=new Blob([txt],{type:(mime||'text/plain')+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('فایل ذخیره شد ✓')}catch(e){toast('ذخیره فایل ممکن نشد')}}
+/* ---- خوانش صوتی: صدای عصبی آفلاین (NeuralTTS) و صدای دستگاه (Web Speech) ---- */
+/* نسخهٔ کد صدا. اگر مرورگر کد قدیمی‌تر را از حافظهٔ نهان بدهد، صفحه خودش آن را پاک و یک‌بار بارگذاری مجدد می‌کند تا همیشه آخرین نسخه اجرا شود. */
+const APP_BUILD='4.1.4';
+function emTtsFresh(){
+  try{
+    const T=window.NeuralTTS;if(!T)return;
+    const key='sca_tts_fresh';
+    if(T.build===APP_BUILD){try{sessionStorage.removeItem(key)}catch(e){}return}   /* کد صدا به‌روز است */
+    const msg='نسخهٔ قدیمی صدا در حافظهٔ مرورگر مانده است؛ صفحه را دوباره بارگذاری کنید (Ctrl+F5)';
+    let n=0;try{n=+sessionStorage.getItem(key)||0}catch(e){n=9}
+    if(n>=2||!window.caches){toast(msg,12000);return}
+    try{sessionStorage.setItem(key,String(n+1))}catch(e){toast(msg,12000);return}
+    /* نسخهٔ کهنه از همهٔ حافظه‌های نهان پاک و صفحه یک‌بار خودکار بارگذاری مجدد می‌شود (حداکثر دو بار، تا حلقه پیش نیاید) */
+    const u=new URL('lib/tts/tts.js',location.href).href;
+    const clean=()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.delete(u)))));
+    clean().then(()=>{setTimeout(()=>{try{location.reload()}catch(e){}},500)},()=>toast(msg,12000));
+  }catch(e){}
+}
+/* نگاشت تگ احساسی به گوینده: لحن‌های رسمی و قاطع با صدای مرد، لحن‌های لطیف و عاطفی با صدای زن */
+const EM_VOICE_FOR={formal:'amir',semiformal:'amir',polite:'amir',trusting:'amir',directive:'amir',urgent:'amir',warning:'amir',neutral:'amir',curious:'amir',uncertain:'amir',angry:'amir',furious:'amir',frustrated:'amir',contemptuous:'amir',sarcastic:'amir',disgusted:'amir',romantic:'mana',intimate:'mana',happy:'mana',excited:'mana',calm:'mana',grateful:'mana',hopeful:'mana',sad:'mana',longing:'mana',hopeless:'mana',anxious:'mana',scared:'mana',ashamed:'mana',pleading:'mana',surprised:'mana',humorous:'mana',casual:'mana'};
+const emVoiceFor=id=>EM_VOICE_FOR[id]||'amir';
+function emVoiceInit(){
+  const sel=$('#emVoice');if(!sel)return;
+  const prev=store.get('sca_em_voice','')||sel.value||'auto';
+  const T=window.NeuralTTS,nv=T?T.voices:[];
+  let h='<optgroup label="صداهای فارسی عصبی آفلاین (پیشنهادی)"><option value="auto">خودکار — متناسب با حس متن</option><option value="mix">خودکار — جمله‌به‌جمله (ترکیب صداها)</option>';
+  nv.forEach(v=>{h+='<option value="'+v.id+'">'+emE(v.title)+'</option>'});
+  h+='</optgroup>';
+  /* فقط گوینده‌های فارسی دستگاه در فهرست می‌آیند؛ صداهای انگلیسی و سایر زبان‌ها حذف شده‌اند و هرگز برای خواندن متن به کار نمی‌روند */
+  const all=('speechSynthesis' in window)?(window.speechSynthesis.getVoices()||[]):[];
+  const list=all.filter(v=>/^fa\b|^fa-|persian|farsi|فارسی/i.test(v.lang+' '+v.name)).sort((a,b)=>(b.localService?1:0)-(a.localService?1:0)).slice(0,12);
+  EM_VOICES=list;
+  if(list.length){h+='<optgroup label="صدای فارسی دستگاه (مرورگر)">';list.forEach((v,i)=>{h+='<option value="dev:'+i+'">'+emE(v.name)+' — '+emE(v.lang)+(v.localService?' (آفلاین)':' (آنلاین)')+'</option>'});h+='</optgroup>'}
+  sel.innerHTML=h;sel.disabled=false;
+  if([...sel.options].some(o=>o.value===prev))sel.value=prev;else sel.value='auto';
+  emVoiceStatus();
+}
+function emVoiceStatus(){
+  const st=$('#emVoiceSt'),sel=$('#emVoice');if(!st||!sel)return;
+  const T=window.NeuralTTS,v=sel.value;
+  if(v.indexOf('dev:')===0){const dv=EM_VOICES[+v.slice(4)];st.textContent=dv&&!dv.localService?'این گویندهٔ دستگاه آنلاین است و ممکن است در شبکهٔ شما صدا تولید نکند؛ صداهای «امیر» و «مانا» کاملاً آفلاین هستند.':'خوانش با صدای فارسی دستگاه (Web Speech) و لحن متناسب با تگ‌های احساسی.';return}
+  if(!T){st.textContent='موتور صدای عصبی (پوشه lib/tts) در دسترس نیست'+(EM_VOICES.length?'؛ خوانش با صدای فارسی دستگاه انجام می‌شود.':' و گویندهٔ فارسی هم روی این دستگاه نصب نیست.');return}
+  if(EM_TTSOK===false||T.state.state==='error'){st.textContent='صدای عصبی آماده نشد'+(T.state.error?' ('+T.state.error+')':EM_TTSERR?' ('+EM_TTSERR+')':'')+(EM_VOICES.length?'؛ می‌توانید صدای فارسی دستگاه را انتخاب کنید.':'؛ گویندهٔ فارسی دیگری روی این دستگاه نیست.');return}
+  const need=(v==='auto'||v==='mix'||!T.voice(v))?T.voices.map(x=>x.id):[v];
+  if(need.length&&need.every(id=>T.isReady(id))){st.textContent='صدای عصبی آفلاین آماده است ✓ — بدون اینترنت، با لحن متناسب با تگ‌های احساسی.';return}
+  st.textContent=(T.state.progress>0.4&&T.state.step?T.state.step+' ('+num(T.state.progress*100,0)+'٪)':'صدای عصبی آفلاین: مدل صدا در پس‌زمینه بارگذاری می‌شود (چند ثانیه).');
+}
+function emVoicePick(v){store.set('sca_em_voice',v);EM_TTSOK=null;EM_TTS_RETRY=0;emTtsPreload(v,true);emVoiceStatus()}
+function emTtsIdle(){
+  const sv=$('#emVoice');if(!sv||!window.NeuralTTS)return;
+  /* تا بارگذاری گویندهٔ فعلی تمام نشده، گویندهٔ دیگر بارگذاری نمی‌شود (در اتصال کند، پهنای باند را نصف نکند) */
+  if(EM_TTSOK===null&&EM_IDLE<40){EM_IDLE++;clearTimeout(EM_T4);EM_T4=setTimeout(emTtsIdle,3000);return}
+  EM_IDLE=0;emTtsPreload(sv.value,true)
+}
+function emTtsPreload(mode,all){
+  const T=window.NeuralTTS;if(!T||EM_TTSOK===false)return;
+  let ids;
+  if(mode==='auto'||mode==='mix'||!T.voice(mode))ids=all?T.voices.map(v=>v.id):[emVoiceFor(EM_LAST?EM_LAST.primary.id:'')];
+  else ids=[mode];
+  if(!ids.length)return;
+  clearTimeout(EM_T5);EM_T5=setTimeout(()=>{if(EM_TTSOK===null&&$('#emVoiceSt'))$('#emVoiceSt').textContent='بارگذاری صدا طولانی شده است؛ لطفاً شکیبا باشید (حجم هر گوینده حدود ۲۵ مگابایت است)…'},20000);
+  T.init().then(()=>Promise.all(ids.map(id=>T.ensureVoice(id)))).then(()=>{clearTimeout(EM_T5);EM_TTSOK=true;EM_TTSERR='';emVoiceStatus()}).catch(()=>{clearTimeout(EM_T5);
+    EM_TTSOK=false;emVoiceStatus();
+    if(EM_TTS_RETRY<1){EM_TTS_RETRY++;setTimeout(()=>{if(EM_TTSOK===false&&$('#emVoice')){EM_TTSOK=null;emTtsPreload(mode,all)}},4000)}
+  });
+}
+function emTtsCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!EM_CTX)EM_CTX=new AC({latencyHint:'playback'});if(EM_CTX.state==='suspended')EM_CTX.resume();return EM_CTX}catch(e){return null}}
+const emGain=v=>0.75+0.25*emClamp(((v==null?1:v)-0.7)/0.3,0,1);
+function emWait(ms){return new Promise(r=>{EM_WAKE=r;EM_T3=setTimeout(()=>{EM_WAKE=null;r()},Math.max(0,ms))})}
+async function emCtxRunning(){
+  const ctx=EM_CTX;if(!ctx)return false;
+  if(ctx.state==='running')return true;
+  try{const p=ctx.resume();if(p&&p.then)await Promise.race([p,new Promise(r=>setTimeout(r,1200))])}catch(e){}
+  return ctx.state==='running';
+}
+function emProg(p){const el=$('#emProg');if(!el)return;if(p<0){el.classList.remove('on');return}el.classList.add('on');el.firstElementChild.style.width=Math.round(p*100)+'%'}
+function emSpeak(){
+  const E=emEngine();if(!E)return;
+  if(!EM_LAST){emRun(true);if(!EM_LAST){toast('ابتدا متنی وارد کنید');return}}
+  emStop();EM_TTSERR='';
+  const sv=$('#emVoice'),v=sv?sv.value:'auto',T=window.NeuralTTS;
+  if(v.indexOf('dev:')===0||!T){emSpeakWeb();return}
+  emSpeakNeural(v);
+}
+function emTtsPause(txt,fallback){
+  const m=String(txt||'').match(/([,،;؛:.!?؟…]+)\s*$/);if(!m)return fallback;
+  const p=m[1];
+  if(/[؟?]/.test(p))return Math.max(fallback,520);
+  if(/!/.test(p))return Math.max(fallback,480);
+  if(/…|\.{2,}/.test(p))return Math.max(fallback,680);
+  if(/[;؛]/.test(p))return Math.max(fallback,200);
+  if(/[.:]/.test(p))return Math.max(fallback,420);
+  if(/[,،]/.test(p))return Math.max(fallback,180);
+  return fallback;
+}
+function emTtsOptions(it){return {voice:it.voice,rate:it.rate,pitch:it.pitch,volume:emGain(it.volume),express:it.express,question:it.question,questionType:it.questionType,exclaim:it.exclaim,emphasisWords:it.emphasisWords}}
+function emTtsQueue(mode){
+  const E=emEngine(),T=window.NeuralTTS,q=[],main=emVoiceFor(EM_LAST.primary.id);
+  E.speechPlan(EM_LAST).forEach(p=>{
+    const seg=EM_LAST.segments[p.i]||{},voice=mode==='mix'?emVoiceFor((seg.primary||{}).id):(mode==='auto'?main:mode),ex=EM_EXPRESS[p.emotion];
+    const full=p.ttsText||p.text,spans=p.emphasisSpans||[];let from=0;
+    T.splitClauses(full).forEach((txt,k,arr)=>{
+      let pos=full.indexOf(txt,from);if(pos<0)pos=full.indexOf(txt);if(pos>=0)from=pos+txt.length;
+      const end=pos<0?0:pos+txt.length,emphasisWords=[];
+      spans.forEach(e=>{if(!e||e.start>=end||e.end<=pos)return;const w=full.slice(Math.max(pos,e.start),Math.min(end,e.end)).trim();if(w)emphasisWords.push(w)});
+      const question=/[؟?]["'»”)]*\s*$/.test(txt)||(k===arr.length-1&&p.question&&!/[؟?]/.test(full));
+      const exclaim=/!["'»”)]*\s*$/.test(txt)||(k===arr.length-1&&p.exclaim&&!/!/.test(full));
+      const questionType=question?(p.questionType||'polar'):'none';
+      const fallback=k===arr.length-1?p.pauseAfter:200;
+      q.push({si:p.i,text:txt,voice:voice,rate:p.rate,pitch:emClamp(p.pitch*0.65,-9,10),volume:p.volume,express:ex==null?0.25:ex,question:question,questionType:questionType,exclaim:exclaim,emphasisWords:emphasisWords,pause:emTtsPause(txt,fallback)});
+    });
+  });
+  return q;
+}
+function emSpeakNeural(mode){
+  const T=window.NeuralTTS,E=emEngine();if(!T||!E){emSpeakWeb();return}
+  const ctx=emTtsCtx();if(!ctx){toast('مرورگر شما از پخش صوتی پشتیبانی نمی‌کند');return}
+  const q=emTtsQueue(mode);
+  if(!q.length){toast('متنی برای خواندن وجود ندارد');return}
+  EM_Q=q;EM_I=0;EM_ERR=0;EM_DEVFAIL=false;EM_PLAY=true;EM_TTS=true;EM_PREP=true;EM_SCHED=ctx.currentTime+0.08;
+  const seq=++EM_SEQ;
+  emMarkSeg(q[0].si);emProg(0);
+  emTtsRun(seq);
+}
+async function emTtsRun(seq){
+  const T=window.NeuralTTS,ctx=EM_CTX,q=EM_Q;let ok=0;
+  try{
+    for(let k=0;k<q.length;k++){
+      if(!EM_PLAY||seq!==EM_SEQ)return;
+      if(!(await emCtxRunning())){emStop();toast('پخش صدا توسط مرورگر مسدود شده است؛ روی دکمهٔ «خوانش با صدای احساسی» کلیک کنید.');return}
+      const ahead=EM_SCHED-ctx.currentTime;
+      if(ahead>7)await emWait(Math.min(1000,(ahead-5)*1000));
+      if(!EM_PLAY||seq!==EM_SEQ)return;
+      const it=q[k];EM_I=k;
+      let r;
+      try{r=await T.synth(it.text,emTtsOptions(it))}
+      catch(e){EM_ERR++;if(!EM_TTSERR)EM_TTSERR=String(e&&e.message||e);if(EM_ERR===1)toast('خطا در تولید صدا: '+EM_TTSERR);continue}
+      if(!EM_PLAY||seq!==EM_SEQ)return;
+      if(!r.audio||!r.audio.length)continue;
+      ok++;
+      if(EM_TTSOK!==true){EM_TTSOK=true;emVoiceStatus()}
+      const buf=ctx.createBuffer(1,r.audio.length,r.sampleRate);buf.getChannelData(0).set(r.audio);
+      const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
+      const when=Math.max(ctx.currentTime+0.03,EM_SCHED);
+      src.start(when);EM_SRC.push(src);if(EM_SRC.length>8)EM_SRC.splice(0,EM_SRC.length-8);
+      EM_SCHED=when+buf.duration+Math.max(0,it.pause)/1000;
+      if(EM_PREP){EM_PREP=false;emMarkSeg(it.si)}
+      EM_TM.push(setTimeout(()=>{if(EM_PLAY&&seq===EM_SEQ)emMarkSeg(it.si)},Math.max(0,(when-ctx.currentTime)*1000)));
+      if(EM_TM.length>40)EM_TM.splice(0,EM_TM.length-40);
+      emProg((k+1)/q.length);
+    }
+    if(!EM_PLAY||seq!==EM_SEQ)return;
+    if(!ok){emTtsFail(EM_TTSERR);return}
+    for(let g=0;g<1200&&EM_PLAY&&seq===EM_SEQ&&EM_SCHED-ctx.currentTime>0.03;g++){
+      await emWait(Math.min(500,Math.max(40,(EM_SCHED-ctx.currentTime)*1000+20)));
+      if(ctx.state!=='running'&&!(await emCtxRunning()))break;
+    }
+    if(EM_PLAY&&seq===EM_SEQ)emEnd();
+  }catch(e){if(EM_PLAY&&seq===EM_SEQ)emTtsFail(String(e&&e.message||e))}
+}
+function emTtsFail(why){
+  EM_TTSOK=false;emStop();
+  /* علت خطا در پیام و در وضعیت زیر فهرست گوینده نمایش داده می‌شود تا مشکل قابل پیگیری باشد */
+  const T=window.NeuralTTS,r=String(why||EM_TTSERR||(T&&T.state.error)||'').slice(0,220);
+  EM_TTSERR=r;emVoiceStatus();
+  if(EM_VOICES.length){toast('صدای عصبی در دسترس نیست'+(r?' ('+r+')':'')+'؛ تلاش با صدای فارسی دستگاه…');emSpeakWeb()}
+  else toast('صدای عصبی آماده نشد'+(r?' ('+r+')':'')+'؛ گویندهٔ فارسی دیگری روی این دستگاه نیست')
+}
+async function emSaveAudio(){
+  const T=window.NeuralTTS,E=emEngine(),sv=$('#emVoice'),mode=sv?sv.value:'auto';
+  if(!T||!E||!EM_LAST){toast('ابتدا متنی وارد کنید');return}
+  if(mode.indexOf('dev:')===0){toast('ذخیرهٔ فایل صوتی فقط با صداهای عصبی آفلاین ممکن است');return}
+  if(EM_SAVING){toast('تولید فایل صوتی در جریان است…');return}
+  emStop();EM_SAVING=true;
+  const q=emTtsQueue(mode),parts=[];let sr=22050,done=0;
+  const st=$('#emVoiceSt'),old=st?st.textContent:'';
+  try{
+    for(const it of q){
+      const r=await T.synth(it.text,emTtsOptions(it));
+      sr=r.sampleRate||sr;if(r.audio&&r.audio.length)parts.push(r.audio);
+      parts.push(new Float32Array(Math.round(sr*Math.max(0,it.pause)/1000)));
+      done++;emProg(done/q.length);if(st)st.textContent='در حال تولید فایل صوتی… ('+num(Math.round(100*done/q.length),0)+'٪)';
+    }
+    const n=parts.reduce((a,b)=>a+b.length,0),all=new Float32Array(n);let o=0;parts.forEach(a=>{all.set(a,o);o+=a.length});
+    const b=T.wavBlob(all,sr),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='khanesh-'+Date.now()+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    toast('فایل صوتی ذخیره شد ✓');
+  }catch(e){toast('تولید فایل صوتی ناموفق بود: '+(e&&e.message||e))}
+  EM_SAVING=false;emProg(-1);if(st)st.textContent=old;emVoiceStatus();
+}
+function emSpeakWeb(){
+  if(!('speechSynthesis' in window)||!EM_VOICES.length){toast('گویندهٔ فارسی روی این دستگاه نصب نیست؛ از صداهای «امیر» و «مانا» استفاده کنید.');return}
+  const E=emEngine();if(!EM_LAST){emRun(true);if(!EM_LAST){toast('ابتدا متنی وارد کنید');return}}
+  const q=[];E.speechPlan(EM_LAST).forEach(p=>p.chunks.forEach(c=>q.push({si:p.i,text:c.text,rate:p.rate,pitch:p.pitch,volume:p.volume,pause:c.pauseAfter})));
+  if(!q.length){toast('متنی برای خواندن وجود ندارد');return}
+  EM_Q=q;EM_I=0;EM_ERR=0;EM_DEVFAIL=false;EM_PLAY=true;EM_TTS=false;emNext();
+}
+/* گویندهٔ فارسی دستگاه؛ اگر شیء گوینده منقضی شده باشد، فهرست گوینده‌ها یک‌بار تازه‌سازی می‌شود */
+function emDevVoice(){
+  const pick=()=>{const sv=$('#emVoice');return (sv&&/^dev:/.test(sv.value))?EM_VOICES[+sv.value.slice(4)]:EM_VOICES[0]};
+  const ok=v=>{if(!v)return false;try{new SpeechSynthesisUtterance('').voice=v;return true}catch(e){return false}};
+  let v=pick();
+  if(ok(v))return v;
+  try{emVoiceInit()}catch(e){}
+  v=pick();
+  return ok(v)?v:null;
+}
+function emNext(){
+  if(!EM_PLAY)return;
+  if(EM_I>=EM_Q.length){emEnd();return}
+  const it=EM_Q[EM_I],S=window.speechSynthesis,u=new SpeechSynthesisUtterance(it.text);
+  const adv=ms=>{if(u._d)return;u._d=true;clearTimeout(EM_T2);if(!EM_PLAY)return;EM_I++;emMarkSeg();EM_T1=setTimeout(emNext,ms)};
+  u.lang='fa-IR';u.rate=emClamp(it.rate,0.5,2);u.pitch=emClamp(1+it.pitch/100*2.2,0.1,2);u.volume=emClamp(it.volume,0.1,1);
+  /* گویندهٔ فارسی الزامی است؛ اگر نشود آن را اعمال کرد، با صدای پیش‌فرض (که ممکن است انگلیسی باشد) خوانده نمی‌شود */
+  /* اگر گویندهٔ دستگاه صدا تولید نکند (خطا یا نبودِ رویداد پایان)، خوانش متوقف و پیام روشن نمایش داده می‌شود؛
+     جمله‌ها یکی‌یکی و بی‌صدا رد نمی‌شوند */
+  const fail=()=>{if(u._d)return;EM_ERR++;EM_DEVFAIL=true;if(EM_I===0){u._d=true;clearTimeout(EM_T2);emEnd()}else adv(120)};
+  const dv=emDevVoice();
+  if(!dv){fail();return}
+  try{u.voice=dv}catch(e){fail();return}
+  u.onend=()=>adv(it.pause);u.onerror=fail;
+  EM_UTT=u;emMarkSeg();
+  try{S.speak(u)}catch(e){fail();return}
+  /* نگهبان: اگر رویداد پایان گفتار رخ نداد، گوینده کار نمی‌کند */
+  EM_T2=setTimeout(()=>{if(u._d)return;try{S.cancel()}catch(e){}fail()},Math.max(5000,Math.min(20000,it.text.length/(9*it.rate)*1000+3500)));
+}
+function emMarkSeg(si){
+  if(si==null)si=EM_PLAY&&EM_Q&&EM_Q.length?EM_Q[Math.min(EM_I,EM_Q.length-1)].si:-1;
+  document.querySelectorAll('#emSegs .em-seg').forEach(el=>{const on=+el.dataset.i===si;el.classList.toggle('on',on);if(on&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});
+  const b=$('#emPlayBtn');if(b)b.innerHTML=!EM_PLAY?ICON('play',16)+'خوانش با صدای احساسی':EM_PREP?ICON('wave',16)+'در حال آماده‌سازی صدا…':ICON('wave',16)+'در حال خوانش… (جمله '+fa(si+1)+' از '+fa(EM_LAST?EM_LAST.segments.length:0)+')';
+}
+function emEnd(){const bad=!EM_TTS&&EM_ERR&&EM_Q&&EM_ERR>=EM_Q.length;EM_PLAY=false;EM_Q=null;EM_TTS=false;EM_PREP=false;clearTimeout(EM_T1);clearTimeout(EM_T2);emMarkSeg();emProg(-1);toast(EM_DEVFAIL?'گویندهٔ دستگاه صدا تولید نکرد؛ صداهای «امیر» و «مانا» را از فهرست گوینده انتخاب کنید':bad?'خوانش صوتی روی این دستگاه/مرورگر در دسترس نیست':EM_TTSERR?'خوانش با صدای فارسی دستگاه انجام شد ✓ (صدای عصبی آماده نشد)':'خوانش به پایان رسید ✓');emPending()}
+function emPending(){if(!EM_PEND)return;clearTimeout(EM_AUTO);EM_AUTO=setTimeout(()=>{const el=$('#emText');if(!EM_PEND||!el||EM_PLAY)return;EM_PEND=false;emRun(true)},80)}
+function emConversationHistoryMarkup(){
+  if(!EM_CHAT.turns.length)return '<div class="em-chat-empty">گفتگویی ثبت نشده است. پس از هر جمله، پاسخ و چکیدهٔ تحلیل اینجا می‌آید.</div>';
+  const offset=Math.max(0,EM_CHAT.turns.length-12);
+  return EM_CHAT.turns.slice(-12).map((turn,i)=>{
+    const s=turn.summary||{},tags=(s.tags||[]).map(t=>'<span class="em-chat-tag">'+emE(t)+'</span>').join('');
+    const confidence=s.confidence?(' · اطمینان '+num(s.confidence,0)+'٪'):'';
+    return '<article class="em-chat-turn"><small>نوبت '+fa(offset+i+1)+' · '+emE(s.label||'خنثی')+confidence+' · قطبیت '+emE(s.sentiment||'خنثی')+' ('+emPct(s.score||0)+')</small>'+
+      (tags?'<div class="tags">'+tags+'</div>':'')+
+      '<div class="user"><b>شما:</b> '+emE(turn.text)+'</div><div class="answer"><b>پاسخ:</b> '+emE(turn.reply)+'</div></article>';
+  }).join('');
+}
+function emConversationStatus(message){
+  EM_CHAT.status=message||'';
+  const el=$('#emChatStatus');if(el){el.textContent=EM_CHAT.status;el.classList.toggle('live',!!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening))}
+}
+function emConversationMicStatus(message,bad){
+  EM_CHAT.micStatus=message||'';EM_CHAT.micBad=!!bad;
+  const el=$('#emChatMicStatus');if(el){el.textContent=EM_CHAT.micStatus;el.classList.toggle('bad',EM_CHAT.micBad)}
+}
+function emConversationRender(){
+  const start=$('#emChatStart'),stop=$('#emChatStop'),status=$('#emChatStatus'),live=$('#emChatLive'),install=$('#emChatInstall');
+  if(status){status.textContent=EM_CHAT.status;status.classList.toggle('live',!!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening))}
+  if(live)live.classList.toggle('on',!!(EM_CHAT.pending||EM_CHAT.listening));
+  if(start){start.disabled=!!(EM_CHAT.pending||EM_CHAT.listening);start.innerHTML=EM_CHAT.pending?'در حال آماده‌سازی میکروفون…':EM_CHAT.listening?'🎙 در حال شنیدن…':(EM_CHAT.active?'🎙 شنیدن نوبت بعد':'🎙 شروع مکالمه')}
+  if(stop)stop.disabled=!(EM_CHAT.active||EM_CHAT.pending||EM_CHAT.listening);
+  if(install)install.style.display=EM_CHAT.installAvailable?'':'none';
+  const mic=$('#emChatMicStatus');if(mic){mic.textContent=EM_CHAT.micStatus;mic.classList.toggle('bad',!!EM_CHAT.micBad)}
+  const speak=$('#emChatSpeakStatus');if(speak)speak.textContent=EM_CHAT.speakStatus||'';
+  const input=$('#emChatText');if(input){if(input.value!==EM_CHAT.text)input.value=EM_CHAT.text;input.readOnly=!!(EM_CHAT.pending||EM_CHAT.listening)}
+  const autoReply=$('#emChatAutoReply');if(autoReply)autoReply.checked=!!EM_CHAT.autoReply;
+  const autoListen=$('#emChatAutoListen');if(autoListen)autoListen.checked=!!EM_CHAT.autoListen;
+  const consent=$('#emChatRemoteConsent');if(consent)consent.checked=!!EM_CHAT.remoteConsent;
+  const log=$('#emChatLog');if(log)log.innerHTML=emConversationHistoryMarkup();
+}
+function emConversationSet(key,value){
+  if(['autoReply','autoListen','remoteConsent'].indexOf(key)<0)return;
+  EM_CHAT[key]=!!value;
+}
+function emConversationHelper(){return window.EmotionConversation||null}
+function emConversationInputChanged(){
+  const input=$('#emChatText');if(!input)return;
+  EM_CHAT.text=input.value;
+  if(EM_CHAT.listening||EM_CHAT.pending)return;
+  clearTimeout(EM_CHAT.timer);
+  if(EM_CHAT.text.trim().length<2){emConversationStatus('برای تحلیل، جملهٔ کامل‌تری وارد کنید.');return}
+  emConversationStatus('متن تغییر کرد؛ تحلیل و پاسخ در حال به‌روزرسانی است…');
+  const snapshot=EM_CHAT.text;
+  EM_CHAT.timer=setTimeout(()=>{
+    EM_CHAT.timer=null;
+    if(snapshot!==EM_CHAT.text)return;
+    emConversationAnalyze(snapshot,{newTurn:true,clearDraftAfter:true,speak:false,autoContinue:true});
+  },650);
+}
+function emConversationSubmit(){
+  clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  const input=$('#emChatText');if(input)EM_CHAT.text=input.value;
+  return emConversationAnalyze(EM_CHAT.text,{newTurn:true,clearDraftAfter:true,speak:EM_CHAT.autoReply,autoContinue:EM_CHAT.active});
+}
+function emConversationAnalyze(text,options){
+  options=options||{};const raw=String(text==null?'':text).trim();
+  if(raw.length<2){emConversationStatus('برای تحلیل، جملهٔ کامل‌تری وارد کنید.');return null}
+  const E=emEngine();if(!E){emConversationStatus('موتور تحلیل احساسات در دسترس نیست.');return null}
+  const helper=emConversationHelper();let result;
+  if(helper&&typeof helper.processTurn==='function')result=helper.processTurn(E,raw,EM_CHAT,options);
+  else{
+    let analysis;try{analysis=E.analyze(raw)}catch(e){emConversationStatus('تحلیل متن انجام نشد؛ دوباره تلاش کنید.');return null}
+    if(!analysis||!analysis.ok){emConversationStatus('متن کافی برای تحلیل نیست.');return null}
+    const reply=helper?helper.buildReply(analysis,raw):'متوجه شدم. دوست دارید کدام بخش را با هم بیشتر بررسی کنیم؟';
+    const summary=helper?helper.summary(analysis):{label:analysis.primary.label,sentiment:analysis.sentiment.label,score:analysis.sentiment.score,tags:[],confidence:analysis.primary.confidence};
+    const turns=EM_CHAT.turns.slice();let index=-1;
+    if(!options.newTurn&&options.revisionId!=null)index=turns.findIndex(x=>x.id===options.revisionId);
+    let turn={id:index>=0?turns[index].id:EM_CHAT.nextTurnId++,text:raw,reply:reply,summary:summary};
+    if(index>=0)turns[index]=turn;else{turns.push(turn);if(turns.length>24)turns.shift()}
+    result={ok:true,analysis:analysis,reply:reply,turn:turn,turns:turns,nextTurnId:EM_CHAT.nextTurnId};
+  }
+  if(!result||!result.ok){emConversationStatus(result&&result.reason==='short'?'برای تحلیل، جملهٔ کامل‌تری وارد کنید.':result&&result.reason==='engine'?'موتور تحلیل احساسات در دسترس نیست.':'تحلیل متن انجام نشد؛ دوباره تلاش کنید.');return null}
+  const analysis=result.analysis,reply=result.reply,turn=result.turn;
+  EM_CHAT.turns=result.turns;EM_CHAT.nextTurnId=result.nextTurnId;
+  EM_CHAT.editTurnId=options.clearDraftAfter?null:turn.id;EM_CHAT.text=options.clearDraftAfter?'':raw;EM_CHAT.lastAnalysis=analysis;
+  EM_LAST=analysis;emRender(analysis);emLive(false);
+  const output=$('#emOut');if(output)output.innerHTML='<div class="em-chat-analysis-note">نتایج زیر مربوط به آخرین پیام گفتگوی مستقیم است؛ متن ورودی مستقل بالا جداگانه نگه‌داری می‌شود.</div>'+output.innerHTML;
+  emConversationStatus('تمام لایه‌های تحلیل به‌روز شد؛ پاسخ گفتگویی آماده است.');
+  emConversationRender();
+  if(options.speak&&EM_CHAT.autoReply)emConversationSpeakReply(reply,analysis);
+  else if(options.autoContinue&&EM_CHAT.active){
+    if(EM_CHAT.autoListen)emConversationScheduleListen(EM_CHAT.sessionToken);
+    else emConversationStatus('پاسخ متنی آماده است؛ برای نوبت بعد «شنیدن نوبت بعد» را بزنید.');
+  }
+  return turn;
+}
+function emConversationSpeakCurrent(){
+  const turn=EM_CHAT.turns.find(x=>x.id===EM_CHAT.editTurnId)||EM_CHAT.turns[EM_CHAT.turns.length-1];
+  if(!turn){EM_CHAT.speakStatus='هنوز پاسخی برای خواندن نیست.';emConversationRender();return false}
+  return emConversationSpeakReply(turn.reply,EM_CHAT.lastAnalysis||EM_LAST);
+}
+function emConversationSpeechCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+async function emConversationLocalAvailability(SR){
+  if(!SR||typeof SR.available!=='function')return 'unsupported';
+  try{return await SR.available({langs:['fa-IR'],processLocally:true,quality:'dictation'})}catch(e){return 'unavailable'}
+}
+function emConversationLocalFallbackMessage(availability,installAvailable){
+  if(availability==='downloadable'&&installAvailable)return 'بستهٔ گفتار فارسی محلی آمادهٔ نصب است؛ دکمهٔ «نصب گفتار فارسی محلی» را بزنید و سپس میکروفون را دوباره شروع کنید. تا آن زمان صوتی ارسال نمی‌شود.';
+  if(availability==='downloadable')return 'مرورگر بستهٔ فارسی محلی را قابل دریافت گزارش کرد، اما نصب آن را از این صفحه پشتیبانی نمی‌کند؛ از مرورگر سازگارتر استفاده کنید یا متن را دستی وارد کنید. صوتی ارسال نمی‌شود.';
+  if(availability==='unsupported')return 'این مرورگر API تشخیص گفتار محلی را پشتیبانی نمی‌کند؛ در همین مرورگر صوتی ارسال نمی‌شود. از مرورگری با مدل فارسی روی‌دستگاه استفاده کنید یا متن را دستی وارد کنید.';
+  if(availability==='unavailable')return 'مدل فارسی محلی در این دستگاه نصب یا قابل دریافت نیست؛ صوتی ارسال نمی‌شود. اگر مرورگر دکمهٔ نصب محلی نشان نمی‌دهد، متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
+  return 'مرورگر نتوانست پردازش محلی فارسی را فعال کند؛ صوتی ارسال نمی‌شود. متن را دستی وارد کنید یا مرورگر سازگار دیگری را امتحان کنید.';
+}
+function emConversationRemoteApproved(availability,installAvailable){
+  const box=$('#emChatRemoteConsent');
+  if(!box||!box.checked){emConversationMicStatus(emConversationLocalFallbackMessage(availability,installAvailable),true);return false}
+  EM_CHAT.remoteConsent=true;
+  const ok=typeof window.confirm==='function'&&window.confirm('تشخیص گفتار مرورگر ممکن است صوت را برای تبدیل به متن به سرویس بیرونی بفرستد. این تأیید فقط برای همین نوبت است و سیاست نگهداری سرویس بیرونی را برنامه کنترل نمی‌کند. اگر با ارسال صوت موافق نیستید، «لغو» را بزنید. آیا برای همین نوبت ادامه می‌دهید؟');
+  if(!ok)emConversationMicStatus('ارسال صوت برای این نوبت تأیید نشد؛ صوت ارسال نشد.',true);
+  return ok;
+}
+function emConversationErrorText(event){
+  if(event&&event.error==='not-allowed')return 'دسترسی میکروفون از سوی مرورگر یا تنظیمات دستگاه رد شد. مجوز Microphone را برای همین نشانی روی Allow بگذارید، ورودی درست را انتخاب کنید و صفحه را تازه‌سازی کنید؛ این خطا یعنی مرورگر اجازهٔ ضبط نداده است.';
+  if(event&&event.error==='service-not-allowed')return 'مرورگر اجازهٔ استفاده از سرویس تشخیص گفتار را نداد؛ تنظیمات سایت/مرورگر را بررسی کنید. بدون تأیید جداگانه، صوت به سرویس بیرونی ارسال نمی‌شود.';
+  if(event&&event.error==='audio-capture')return 'میکروفون در دسترس نیست یا دستگاه ورودی انتخاب‌شده کار نمی‌کند؛ اتصال و مجوز سیستم‌عامل را بررسی کنید.';
+  if(event&&event.error==='language-not-supported')return 'بستهٔ تشخیص گفتار فارسی در این مرورگر در دسترس نیست.';
+  if(event&&event.error==='no-speech')return 'گفتاری تشخیص داده نشد؛ دوباره تلاش کنید یا متن را دستی وارد کنید.';
+  return 'خطای گفتار به نوشتار رخ داد؛ متن را بازبینی یا دستی وارد کنید.';
+}
+async function emConversationBeginRecognition(sessionToken){
+  if(EM_CHAT.pending){emConversationMicStatus('در حال بررسی پشتیبانی گفتار؛ لطفاً چند لحظه صبر کنید.');return false}
+  if(EM_CHAT.recognition){emConversationStatus('میکروفون نوبت دیگری فعال است؛ ابتدا آن را متوقف کنید.');return false}
+  const SR=emConversationSpeechCtor();
+  if(!SR){emConversationMicStatus('گفتاربه‌نوشتار در این مرورگر در دسترس نیست؛ متن را دستی بنویسید.',true);return false}
+  let recognition;try{recognition=new SR()}catch(e){emConversationMicStatus('آماده‌سازی میکروفون ممکن نشد؛ متن را دستی بنویسید.',true);return false}
+  recognition.lang='fa-IR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  const request=++EM_CHAT.recognitionToken;EM_CHAT.pending=true;EM_CHAT.installAvailable=false;emConversationRender();
+  const availability=await emConversationLocalAvailability(SR);
+  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
+  let local=false;
+  if(availability==='available'&&'processLocally' in recognition){try{recognition.processLocally=true;local=recognition.processLocally===true}catch(e){local=false}}
+  else if(availability==='downloadable'){
+    EM_CHAT.installAvailable=typeof SR.install==='function';
+    emConversationMicStatus('بستهٔ فارسی محلی برای نصب آماده است؛ برای پردازش روی دستگاه آن را نصب کنید.');
+  }
+  if(!local){
+    if(!emConversationRemoteApproved(availability,typeof SR.install==='function')){EM_CHAT.pending=false;emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
+    try{if('processLocally' in recognition)recognition.processLocally=false}
+    catch(e){EM_CHAT.pending=false;emConversationMicStatus('تنظیم مسیر تشخیص امن نشد؛ صوت ارسال نشد.',true);emConversationStatus(EM_CHAT.micStatus);emConversationRender();return false}
+  }
+  const input=$('#emChatText');if(!input){EM_CHAT.pending=false;emConversationMicStatus('فیلد گفتار در دسترس نیست؛ ابزار را دوباره باز کنید.',true);emConversationStatus(EM_CHAT.micStatus);return false}
+  if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return false;
+  EM_CHAT.pending=false;EM_CHAT.listening=true;EM_CHAT.recognition=recognition;EM_CHAT.recognitionLocal=local;
+  emConversationMicStatus(local?'میکروفون فعال است؛ تشخیص گفتار روی همین دستگاه انجام می‌شود.':'میکروفون فعال است؛ پردازش بیرونی فقط با تأیید همین نوبت مجاز شد.');
+  emConversationStatus('در حال شنیدن نوبت گفتاری…');emConversationRender();
+  let finalParts=[],seen=Object.create(null),heard=false;
+  recognition.onresult=function(event){
+    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken||!EM_CHAT.active)return;
+    heard=true;let interim='';
+    for(let i=event.resultIndex||0;i<event.results.length;i++){
+      const item=event.results[i];if(!item||!item[0])continue;
+      if(item.isFinal){if(!seen[i]){finalParts.push(String(item[0].transcript||'').trim());seen[i]=true}}
+      else interim+=String(item[0].transcript||'');
+    }
+    EM_CHAT.text=[finalParts.join(' ').trim(),interim.trim()].filter(Boolean).join(' ');
+    const area=$('#emChatText');if(area)area.value=EM_CHAT.text;
+    emConversationStatus('گفتار در حال تبدیل به متن است؛ پس از مکث، تحلیل کامل و پاسخ ساخته می‌شود.');
+  };
+  recognition.onerror=function(event){
+    if(request!==EM_CHAT.recognitionToken)return;
+    emConversationMicStatus(emConversationErrorText(event),true);emConversationStatus(EM_CHAT.micStatus+' برای تلاش دوباره می‌توانید میکروفون را شروع کنید.');
+  };
+  recognition.onend=function(){
+    if(request!==EM_CHAT.recognitionToken||sessionToken!==EM_CHAT.sessionToken)return;
+    if(EM_CHAT.recognition===recognition)EM_CHAT.recognition=null;
+    EM_CHAT.listening=false;
+    const finalText=finalParts.join(' ').trim()||(heard?EM_CHAT.text.trim():'');
+    if(!finalText){emConversationStatus('گفتاری ثبت نشد؛ برای تلاش دوباره میکروفون را شروع کنید یا متن را بنویسید.');emConversationRender();return}
+    EM_CHAT.text=finalText;const area=$('#emChatText');if(area)area.value=finalText;
+    emConversationMicStatus(local?'گفتار روی دستگاه به متن تبدیل شد.':'گفتار با سرویس بیرونی مرورگر به متن تبدیل شد؛ برنامه آن را در ذخیره‌ساز ثبت نمی‌کند، اما نگهداری داده در آن سرویس را تضمین نمی‌کند.');
+    emConversationAnalyze(finalText,{newTurn:true,clearDraftAfter:true,speak:EM_CHAT.autoReply,autoContinue:true});
+  };
+  try{recognition.start();return true}
+  catch(e){
+    EM_CHAT.recognition=null;EM_CHAT.listening=false;emConversationMicStatus('شروع میکروفون ممکن نشد؛ اجازهٔ دسترسی یا پشتیبانی مرورگر را بررسی کنید.',true);return false;
+  }
+}
+async function emConversationStart(automatic){
+  if(EM_CHAT.pending||EM_CHAT.listening){emConversationStatus('در حال شنیدن هستم؛ برای توقف «پایان مکالمه» را بزنید.');return false}
+  clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  const wasActive=EM_CHAT.active;
+  if(!wasActive){EM_CHAT.active=true;EM_CHAT.sessionToken++}
+  if(automatic){EM_CHAT.text='';EM_CHAT.editTurnId=null;const input=$('#emChatText');if(input)input.value=''}
+  emConversationStopAudio();emStopPlaybackOnly(false);
+  emConversationStatus('در حال آماده‌سازی میکروفون؛ ابتدا تشخیص محلی فارسی بررسی می‌شود…');
+  const session=EM_CHAT.sessionToken;
+  const started=await emConversationBeginRecognition(session);
+  if(session!==EM_CHAT.sessionToken)return false;
+  if(!started&&!wasActive){EM_CHAT.active=false;EM_CHAT.sessionToken++;if(/آماده‌سازی|آماده سازی|بررسی پشتیبانی/.test(EM_CHAT.status))emConversationStatus('مکالمه شروع نشد؛ میکروفون یا پشتیبانی گفتار را بررسی کنید.')}
+  emConversationRender();return started;
+}
+function emConversationStopRecognition(){
+  EM_CHAT.recognitionToken++;EM_CHAT.pending=false;EM_CHAT.listening=false;
+  const recognition=EM_CHAT.recognition;EM_CHAT.recognition=null;
+  if(recognition){recognition.onresult=recognition.onerror=recognition.onend=null;try{if(typeof recognition.abort==='function')recognition.abort();else recognition.stop()}catch(e){}}
+}
+function emConversationStopAudio(){
+  EM_CHAT.replyAudioToken++;
+  const source=EM_CHAT.replySource;EM_CHAT.replySource=null;
+  if(source){source.onended=null;try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}
+  const utterance=EM_CHAT.replyUtterance;EM_CHAT.replyUtterance=null;
+  if(utterance){utterance.onend=utterance.onerror=null;try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch(e){}}
+}
+function emConversationStop(){
+  EM_CHAT.active=false;EM_CHAT.sessionToken++;clearTimeout(EM_CHAT.timer);EM_CHAT.timer=null;
+  emConversationStopRecognition();emConversationStopAudio();
+  EM_CHAT.speakStatus='خوانش/مکالمه متوقف شد.';emConversationStatus('مکالمه متوقف شد؛ متن‌ها تا پاک‌کردن یا ترک ابزار فقط در حافظهٔ موقت می‌مانند.');emConversationRender();
+}
+function emConversationClear(){
+  emConversationStop();
+  const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
+  emConversationStatus('تاریخچهٔ مکالمه از حافظهٔ موقت پاک شد.');emConversationRender();
+}
+function emConversationCleanup(){
+  emConversationStop();
+  const ownsAnalysis=!!(EM_CHAT.lastAnalysis&&EM_LAST===EM_CHAT.lastAnalysis);
+  EM_CHAT.turns=[];EM_CHAT.text='';EM_CHAT.editTurnId=null;EM_CHAT.nextTurnId=1;EM_CHAT.lastAnalysis=null;EM_CHAT.speakStatus='';EM_CHAT.remoteConsent=false;EM_CHAT.installAvailable=false;
+  EM_CHAT.autoReply=true;EM_CHAT.autoListen=true;EM_CHAT.micStatus='برای حفظ محرمانگی، ابتدا پردازش محلی بررسی می‌شود.';EM_CHAT.micBad=false;
+  if(ownsAnalysis){EM_LAST=null;const out=$('#emOut');if(out)out.innerHTML=''}
+  EM_CHAT.status='مکالمه متوقف شد؛ داده‌های موقت گفتار پاک شدند.';emConversationRender();
+}
+async function emConversationInstall(){
+  const SR=emConversationSpeechCtor();
+  if(!SR||typeof SR.install!=='function'){emConversationMicStatus('این مرورگر نصب بستهٔ گفتار محلی را پشتیبانی نمی‌کند.',true);return false}
+  emConversationMicStatus('درخواست نصب بستهٔ فارسی روی دستگاه…');
+  try{
+    const ok=await SR.install({langs:['fa-IR'],quality:'dictation',processLocally:true});
+    EM_CHAT.installAvailable=!ok;emConversationMicStatus(ok?'بسته نصب شد؛ برای استفادهٔ محلی دوباره میکروفون را شروع کنید.':'نصب کامل نشد؛ می‌توانید متن را دستی وارد کنید یا فقط با رضایت صریح از مسیر بیرونی استفاده کنید.',!ok);
+    emConversationRender();return !!ok;
+  }catch(e){emConversationMicStatus('نصب محلی ممکن نشد؛ مرورگر یا سیاست صفحه اجازه نداد.',true);return false}
+}
+function emConversationScheduleListen(sessionToken){
+  clearTimeout(EM_CHAT.timer);emConversationStatus('پاسخ آماده شد؛ برای نوبت بعد آماده می‌شوم…');
+  EM_CHAT.timer=setTimeout(()=>{
+    EM_CHAT.timer=null;
+    if(EM_CHAT.active&&EM_CHAT.autoListen&&sessionToken===EM_CHAT.sessionToken)emConversationStart(true);
+  },500);
+}
+function emConversationReplyFinished(token,success){
+  if(token!==EM_CHAT.replyAudioToken)return;
+  EM_CHAT.replySource=null;EM_CHAT.replyUtterance=null;
+  if(success){
+    EM_CHAT.speakStatus='پخش پاسخ به پایان رسید.';
+    if(EM_CHAT.active&&EM_CHAT.autoListen)emConversationScheduleListen(EM_CHAT.sessionToken);
+    else emConversationStatus('پاسخ پخش شد؛ برای ادامه، «شنیدن نوبت بعد» را بزنید.');
+  }else{
+    EM_CHAT.speakStatus='پخش پاسخ کامل نشد؛ متن پاسخ برای بازبینی در صفحه است.';
+    emConversationStatus('پاسخ متنی آماده است اما پخش نشد؛ مکالمهٔ خودکار ادامه نمی‌یابد.');
+  }
+  emConversationRender();
+}
+function emConversationSpeakDevice(text,plan,token,explicitMode){
+  if(!('speechSynthesis' in window)||!EM_VOICES.length||typeof SpeechSynthesisUtterance!=='function'){EM_CHAT.speakStatus='گویندهٔ فارسی دستگاه در دسترس نیست.';emConversationRender();return false}
+  let voice=null;
+  if(explicitMode&&/^dev:/.test(explicitMode))voice=EM_VOICES[+explicitMode.slice(4)]||null;
+  else voice=EM_VOICES[0]||null;
+  if(!voice){EM_CHAT.speakStatus='گویندهٔ فارسی انتخاب‌شده روی این دستگاه در دسترس نیست.';emConversationRender();return false}
+  try{
+    const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fa-IR';utterance.voice=voice;
+    utterance.rate=emClamp(plan.rate||0.92,0.5,1.25);utterance.pitch=emClamp(1+(plan.pitch||0)/100*2.2,0.1,2);utterance.volume=emClamp(plan.volume==null?0.92:plan.volume,0.1,1);
+    utterance.onend=()=>emConversationReplyFinished(token,true);utterance.onerror=()=>emConversationReplyFinished(token,false);
+    EM_CHAT.replyUtterance=utterance;EM_CHAT.speakStatus='در حال خواندن پاسخ با صدای فارسی دستگاه…';emConversationRender();window.speechSynthesis.speak(utterance);return true;
+  }catch(e){EM_CHAT.speakStatus='شروع صدای فارسی دستگاه ممکن نشد.';emConversationRender();return false}
+}
+async function emConversationSpeakReply(text,sourceAnalysis){
+  text=String(text||'').trim();if(!text){EM_CHAT.speakStatus='پاسخی برای خواندن نیست.';emConversationRender();return false}
+  emConversationStopAudio();emStopPlaybackOnly(false);const token=EM_CHAT.replyAudioToken;
+  EM_CHAT.speakStatus='در حال آماده‌سازی پاسخ صوتی…';emConversationRender();
+  const E=emEngine();let replyAnalysis=sourceAnalysis,plan={};
+  try{if(E){replyAnalysis=E.analyze(text);const q=E.speechPlan(replyAnalysis);plan=q&&q[0]||{}}}catch(e){}
+  const selector=$('#emVoice'),mode=selector?selector.value:'auto';
+  if(mode.indexOf('dev:')===0){const started=emConversationSpeakDevice(text,plan,token,mode);if(!started)emConversationReplyFinished(token,false);return started}
+  const T=window.NeuralTTS;
+  if(!T||typeof T.synth!=='function'){
+    if(emConversationSpeakDevice(text,plan,token,null))return true;
+    emConversationReplyFinished(token,false);return false;
+  }
+  const emotion=plan.emotion||(replyAnalysis&&replyAnalysis.primary&&replyAnalysis.primary.id)||'formal';
+  const voice=(mode==='auto'||mode==='mix')?emVoiceFor(emotion):mode;
+  try{
+    await T.init();if(token!==EM_CHAT.replyAudioToken)return false;
+    await T.ensureVoice(voice);if(token!==EM_CHAT.replyAudioToken)return false;
+    const ctx=emTtsCtx();if(!ctx||!(await emCtxRunning()))throw new Error('پخش صوتی در این مرورگر در دسترس نیست');
+    const options={voice:voice,rate:emClamp(plan.rate||0.92,0.65,1.1),pitch:emClamp((plan.pitch||0)*0.65,-9,10),volume:emGain(plan.volume==null?0.92:plan.volume),express:EM_EXPRESS[emotion]==null?0.25:EM_EXPRESS[emotion],question:!!plan.question,questionType:plan.questionType||'none',exclaim:!!plan.exclaim,emphasisWords:[]};
+    const result=await T.synth(text,options);if(token!==EM_CHAT.replyAudioToken)return false;
+    if(!result||!result.audio||!result.audio.length)throw new Error('برای پاسخ صوتی تولیدی انجام نشد');
+    const buffer=ctx.createBuffer(1,result.audio.length,result.sampleRate);buffer.getChannelData(0).set(result.audio);
+    const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);EM_CHAT.replySource=source;
+    source.onended=()=>emConversationReplyFinished(token,true);
+    source.start();EM_CHAT.speakStatus='در حال پخش پاسخ با صدای عصبی آفلاین…';emConversationRender();return true;
+  }catch(e){
+    if(token!==EM_CHAT.replyAudioToken)return false;
+    if(EM_VOICES.length&&emConversationSpeakDevice(text,plan,token,null))return true;
+    EM_CHAT.speakStatus='خطای پخش: '+String(e&&e.message||e).slice(0,100);emConversationReplyFinished(token,false);return false;
+  }
+}
+function emStopPlaybackOnly(flushPending){
+  EM_PLAY=false;EM_Q=null;EM_TTS=false;EM_PREP=false;EM_SEQ++;
+  clearTimeout(EM_T1);clearTimeout(EM_T2);clearTimeout(EM_T3);EM_TM.forEach(clearTimeout);EM_TM=[];
+  if(EM_WAKE){const w=EM_WAKE;EM_WAKE=null;w()}
+  EM_SRC.forEach(s=>{try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}});EM_SRC=[];
+  try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch(e){}
+  if($('#emPlayBtn'))emMarkSeg();
+  emProg(-1);
+  if(flushPending!==false)emPending();else{EM_PEND=false;clearTimeout(EM_AUTO);EM_AUTO=null}
+}
+function emStop(){emStopPlaybackOnly();emConversationStop()}
+if(document&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&(EM_CHAT.active||EM_CHAT.pending))emConversationStop()});
+
 init();
 
 </script>
@@ -10302,6 +11090,7 @@ init();
   nav.append(brand,fab,sec('اصلی'),home,cat,tools,cases,
     sec('ابزارهای تخصصی'),
     mk('',      'spark','ابزارهای هوشمند',()=>{HIST.length=0;CUR='tools';openTool('smart')},'Alt+7'),
+    mk('',      'smile','تحلیل احساسات متن',()=>{HIST.length=0;CUR='tools';openTool('emotion')}),
     mk('',      'ladder','مرجع تصویب',()=>{HIST.length=0;CUR='tools';openTool('auth')}),
     mk('',      'wallet','ضرایب میانگین',()=>{HIST.length=0;CUR='tools';openTool('avgtab')}),
     mk('growth','chart','شبیه‌ساز رشد',()=>{HIST.length=0;CUR='home';openGrowth(null)},'Alt+5'),
