@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const Coach = require('../lib/collections-coach.js');
 
 (async function run() {
-  assert.equal(Coach.version, '1.0.0');
+  assert.equal(Coach.version, '1.1.0');
   assert.equal(Coach.normalize('ي كِ — بدهی\u200cمعوق'), 'ی ک بدهی معوق');
   assert.equal(Coach.analyze('   ').ok, false);
 
@@ -22,6 +22,56 @@ const Coach = require('../lib/collections-coach.js');
   for (const [text, expected] of cases) {
     assert.equal(Coach.analyze(text).intent, expected, `intent for: ${text}`);
   }
+
+  const queueItem = (input, index) => {
+    const result = Coach.makePortfolioCase(input, `p-${index}`, `CASE-${String(index).padStart(4, '0')}`);
+    assert.equal(result.ok, true, result.error);
+    return result.value;
+  };
+  const verifiedDigits = Coach.makePortfolioCase({
+    amount: '۱۲۳٬۴۵۶', daysOverdue: '۱۴', status: 'paid_review', followupInDays: '-۲', attempts30: '۳'
+  }, 'p-10', 'CASE-0010');
+  assert.equal(verifiedDigits.ok, true);
+  assert.equal(verifiedDigits.value.amount, 123456, 'Persian digits and grouped rial amounts should parse');
+  assert.equal(verifiedDigits.value.followupInDays, -2);
+  assert.equal(Coach.makePortfolioCase({ amount: '-1', status: 'active' }, 'p-x', 'CASE-9999').ok, false);
+  assert.equal(Coach.makePortfolioCase({ daysOverdue: '-4', status: 'active' }, 'p-x', 'CASE-9999').ok, false);
+  assert.equal(Coach.makePortfolioCase({ status: 'invented_status', daysOverdue: '0' }, 'p-x', 'CASE-9999').ok, false);
+  assert.equal(Coach.makePortfolioCase({ status: 'active' }, 'p-x', 'CASE-9999').ok, false, 'days past due must be explicit so missing data is not misclassified as current');
+
+  const portfolio = [
+    queueItem({ amount: '۵۰۰۰', daysOverdue: '۰', status: 'wrong_person' }, 1),
+    queueItem({ amount: '۱۰۰۰۰', daysOverdue: '۱۵', status: 'paid_review', followupInDays: '-1' }, 2),
+    queueItem({ amount: '۲۰۰۰۰', daysOverdue: '۴۵', status: 'promise', followupInDays: '2', promiseInDays: '-3' }, 3),
+    queueItem({ amount: '۴۰۰۰۰', daysOverdue: '۹۵', status: 'active', followupInDays: '0' }, 4),
+    queueItem({ amount: '۱۰۰۰۰۰', daysOverdue: '۱۰', status: 'resolved' }, 5)
+  ];
+  const portfolioReport = Coach.analyzePortfolio(portfolio);
+  assert.equal(portfolioReport.totalCases, 4);
+  assert.equal(portfolioReport.resolvedCases, 1);
+  assert.equal(portfolioReport.totalBalance, 75000, 'the open-balance total should exclude resolved records');
+  assert.equal(portfolioReport.followupsOverdue, 1);
+  assert.equal(portfolioReport.dueToday, 1);
+  assert.equal(portfolioReport.missedPromises, 1);
+  assert.equal(portfolioReport.reviewCases, 2);
+  assert.deepEqual(portfolioReport.queue.map(item => item.status), ['wrong_person', 'paid_review', 'promise', 'active']);
+  assert.match(portfolioReport.queue[0].recommendation.action, /جزئیات بدهی را افشا نکنید/);
+  assert.match(portfolioReport.queue[1].recommendation.action, /پرداخت دوباره نخواهید/);
+  assert.match(portfolioReport.queue[2].recommendation.action, /امتناع تلقی نکنید/);
+  assert.match(portfolioReport.queue[3].agingBand, /بیش از ۹۰/);
+
+  const csv = 'case_id,amount_rial,days_past_due,status,followup_in_days,promise_in_days,contact_attempts_30d\nCASE-0010,"۱۲۳٬۴۵۶",۱۴,paid_review,-۲,,۳';
+  const importedQueue = Coach.importPortfolioCsv(csv, 20);
+  assert.equal(importedQueue.ok, true, importedQueue.error);
+  assert.equal(importedQueue.cases.length, 1);
+  assert.equal(importedQueue.cases[0].ref, 'CASE-0010');
+  assert.equal(importedQueue.cases[0].amount, 123456);
+  assert.equal(importedQueue.cases[0].followupInDays, -2);
+  const roundTrip = Coach.importPortfolioCsv(Coach.exportPortfolioCsv(importedQueue.cases), 30);
+  assert.equal(roundTrip.ok, true, roundTrip.error);
+  assert.equal(roundTrip.cases[0].status, 'paid_review');
+  assert.equal(Coach.importPortfolioCsv('case_id,customer_name,phone,amount_rial\nCASE-0001,A,09120000000,1').ok, false, 'CSV with personal data columns must be rejected');
+  assert.equal(Coach.importPortfolioCsv('case_id,unknown_column\nCASE-0001,x').ok, false, 'unrecognized CSV columns must not be silently accepted');
 
   const paid = Coach.analyze('من قسط را واریز کردم، دوباره از من پول نخواهید');
   assert.match(paid.reply, /پرداخت دوباره را پیشنهاد نمی‌کنم/);
@@ -249,7 +299,7 @@ const Coach = require('../lib/collections-coach.js');
     if (oldAudioContext === undefined) delete global.AudioContext; else global.AudioContext = oldAudioContext;
   }
 
-  console.log('collections-coach: classifications, safeguards, verified facts, course, glossary, scenarios, practice checks, app-owned local ASR and direct voice conversation flow passed');
+  console.log('collections-coach: anonymized queue priorities/CSV safeguards, classifications, verified facts, course, glossary, scenarios, practice checks and local ASR/voice flow passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
