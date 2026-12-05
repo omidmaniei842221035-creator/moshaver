@@ -1861,7 +1861,7 @@ function openProduct(id){
    ===================================================================== */
 const TOOLS=[
  {id:'smart',t:'ابزارهای هوشمند مشاوره و همراهی',d:'۱۲ ابزار: راهنمای انواع پرونده، کنترل نهایی صفر خطا، بهینه‌ساز درخواست، مقایسه سناریو، تحلیل جامع صورت مالی، معدل ۱ تا ۱۲ ماهه، مربی آموزشی، مصاحبه، خلاصه روز، داشبورد، پیگیری و چک‌لیست',ic:'spark',col:'#A50F1E'},
- {id:'collections',t:'مربی مکالمه و پیگیری مطالبات',d:'دوره فن بیان و اصطلاحات بانکی، تحلیل پاسخ مشتری، پیشنهاد پاسخ گفتاری و گفتار به نوشتار با بازبینی انسانی',ic:'users',col:'#087B80'},
+ {id:'collections',t:'سوپر تحلیل‌گر پیگیری و آموزش مطالبات بانکی',d:'صف ناشناس پرونده‌ها، اولویت‌بندی شفاف گام بعدی، ورود/خروج CSV محلی، آموزش و تحلیل مکالمه با بازبینی انسانی',ic:'users',col:'#087B80'},
  {id:'emotion',t:'تحلیل احساسات و تگ‌گذاری عاطفی متن',d:'موتور هوشمند آفلاین با ۲۰ لایه تحلیل: تشخیص لحن اداری، عاشقانه، خشم، غم، شادی، کنایه و … + افزودن خودکار تگ‌های احساسی و خوانش صوتی',ic:'smile',col:'#B4236E'},
 
  {id:'aigraph',t:'گراف ارتباطات بخشنامه‌ها',d:'۵ نما (شبکه، کانونی، خط زمان، ماتریس، فهرست)، مسیریابی، تحلیل اثر، سلامت شبکه و ۱۴ نوع ارتباط (۸ نوع پایه و ۶ نوع موتور هوش ارتباطات) با نشانی صفحه',ic:'link',col:'#E0592A'},
@@ -1890,7 +1890,7 @@ function renderToolList(){$('#toolList').innerHTML=TOOLS.map(t=>`<div class="pro
 function openTool(id){
   if(id!=='emotion'&&typeof emConversationCleanup==='function')emConversationCleanup();
   if(id!=='collections'&&typeof ccCleanup==='function')ccCleanup();
-  if(id==='collections'){if(typeof collectionsCoachTool==='function')collectionsCoachTool();else toast('مربی مکالمه بارگذاری نشد؛ صفحه را دوباره بارگذاری کنید');return}
+  if(id==='collections'){if(typeof collectionsCoachTool==='function')collectionsCoachTool();else toast('سوپر تحلیل‌گر مطالبات بارگذاری نشد؛ صفحه را دوباره بارگذاری کنید');return}
   if(id==='growth'){openGrowth(LAST&&CUR==='report'?LAST.p:null);return}
   if(id==='rating'){openRatingTool();return}
   if(id==='circup'){regGuard(()=>circImport());return}
@@ -10523,7 +10523,7 @@ function emShowJSON(){const el=$('#emJSON');if(!el||!EM_LAST)return;if(el.style.
 function emDownload(name,txt,mime){try{const b=new Blob([txt],{type:(mime||'text/plain')+';charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('فایل ذخیره شد ✓')}catch(e){toast('ذخیره فایل ممکن نشد')}}
 /* ---- خوانش صوتی: صدای عصبی آفلاین (NeuralTTS) و صدای دستگاه (Web Speech) ---- */
 /* نسخهٔ کد صدا. اگر مرورگر کد قدیمی‌تر را از حافظهٔ نهان بدهد، صفحه خودش آن را پاک و یک‌بار بارگذاری مجدد می‌کند تا همیشه آخرین نسخه اجرا شود. */
-const APP_BUILD='4.1.4';
+const APP_BUILD='4.1.5';
 function emTtsFresh(){
   try{
     const T=window.NeuralTTS;if(!T)return;

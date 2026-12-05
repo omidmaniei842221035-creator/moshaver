@@ -58,7 +58,7 @@ assert.match(localAsr, /same-origin Whisper\.cpp WASM worker/);
 assert.match(localAsr, /context\.transcribeData\(mono/);
 assert.doesNotMatch(localAsr, /transcribeFile\s*\(/);
 assert.match(localAsr, /MODEL_CACHE_HEADER/);
-assert.match(serviceWorker, /shahr-advisor-pc-v45/);
+assert.match(serviceWorker, /shahr-advisor-pc-v46/);
 assert.match(serviceWorker, /shahr-advisor-asr-v2/);
 assert.match(serviceWorker, /\.\/lib\/asr\/whisper\/wasm\/whisper-node\.wasm/);
 const conversationStart = html.indexOf('function emConversationInputChanged');
